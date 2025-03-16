@@ -212,7 +212,7 @@ function Values() {
             build internal AI capabilities.
           </GridListItem>
           <GridListItem title="Transparent">
-            We maintain complete clarity about our AI models&apos; capabilities,
+            We maintain complete clarity about our AI models'; capabilities,
             limitations, and decision-making processes.
           </GridListItem>
           <GridListItem title="Innovative">
@@ -238,9 +238,9 @@ export const metadata: Metadata = {
 export default function Process() {
   return (
     <>
-      <PageIntro eyebrow="Our Process" title="How we&apos;ll work together">
+      <PageIntro eyebrow="Our Process" title="How we';ll work together">
         <p>
-          We believe in a systematic approach that doesn&apos;t just deliver
+          We believe in a systematic approach that doesn';t just deliver
           solutions, but transforms your business for the AI era.
         </p>
       </PageIntro>
