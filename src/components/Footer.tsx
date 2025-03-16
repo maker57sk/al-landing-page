@@ -119,12 +119,12 @@ export function Footer() {
       <div className="grid grid-cols-1 gap-x-8 gap-y-16 lg:grid-cols-2">
         <div className="flex lg:justify-end">
           <div className="flex flex-col items-start">
-            <Link href="/">
+            {/* <Link href="/">
               <Logo className="h-8" />
-            </Link>
-            <nav className="mt-11 flex gap-8">
+            </Link> */}
+   
               <NavLinks />
-            </nav>
+            
           </div>
         </div>
         <div className="flex flex-col items-start">

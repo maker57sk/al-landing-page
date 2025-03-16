@@ -122,12 +122,11 @@ function Services() {
     <>
       <SectionIntro
         // eyebrow="Services"
-        title="Empowering UAE&apos;s AI Revolution through Comprehensive Solutions"
+        title="Shaping the future of AI from UAE to the world."
         className="mt-24 sm:mt-32 lg:mt-40"
       >
         <p>
-          We provide cutting-edge AI solutions aligned with UAE&apos;s National Strategy
-          for Artificial Intelligence 2031, helping organizations transform and innovate.
+          We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
         </p>
       </SectionIntro>
       <Container className="mt-16">
@@ -207,11 +206,10 @@ export default function Home() {
       <Container className="mt-24 sm:mt-32 md:mt-56">
         <div className="max-w-3xl">
           <h1 className="font-display text-5xl font-medium tracking-tight text-neutral-950 [text-wrap:balance] sm:text-7xl">
-            Empowering UAE&apos;s Digital Future with AI
+          Shaping the future of AI from UAE to the world.
           </h1>
           <p className="mt-6 text-xl text-neutral-600">
-            We&apos;re a team of AI specialists helping businesses in the UAE
-            transform through innovative artificial intelligence solutions.
+          We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
           </p>
         </div>
       </Container>
