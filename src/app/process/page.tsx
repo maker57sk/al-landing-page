@@ -59,20 +59,20 @@ function Discover() {
     <Section title="Discover" image={{ src: imageWhiteboard }}>
       <div className="space-y-6 text-base text-neutral-600">
         <p>
-          We begin by deeply understanding your{' '}
+          We begin by deeply understanding your{" "}
           <strong className="font-semibold text-neutral-950">AI needs</strong> and
           challenges. Our team works closely with your stakeholders to analyze your
           current processes, data infrastructure, and business objectives.
         </p>
         <p>
           Through comprehensive assessments, we evaluate your data quality,
-          existing systems, and identify opportunities where{' '}
-          <strong className="font-semibold text-neutral-950">AI solutions</strong>{' '}
+          existing systems, and identify opportunities where{" "}
+          <strong className="font-semibold text-neutral-950">AI solutions</strong>{" "}
           can create the most impact. We examine both technical requirements and
           business constraints to ensure realistic implementation.
         </p>
         <p>
-          This discovery phase concludes with a detailed{' '}
+          This discovery phase concludes with a detailed{" "}
           <strong className="font-semibold text-neutral-950">roadmap</strong> that
           outlines potential AI solutions, implementation strategies, and expected
           ROI metrics.
