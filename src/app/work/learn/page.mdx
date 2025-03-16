@@ -1,0 +1,57 @@
+import logo from '@/images/clients/unseal/logomark-dark.svg'
+import imageHero from './hero.jpg'
+import imageEmilySelman from './emily-selman.jpg'
+
+export const caseStudy = {
+  client: 'Learn',
+  title: 'Expand Your AI Knowledge',
+  description:
+    'Access premium educational resources, training programs, and industry insights tailored to the UAE market.',
+  summary: [
+    'Knowledge is the UAE\'s premier AI learning platform, transforming professionals into AI-ready leaders in just 12 weeks.',
+    'Our industry-focused program combines hands-on projects, mentorship from tech leaders, and a curriculum built for the UAE market.',
+  ],
+  logo,
+  date: '',
+  testimonial: {
+    author: { name: 'Emily Selman', role: 'Director of Education at Knowledge' },
+    content:
+      'Our graduates don\'t just learn AI - they transform their careers. We\'ve seen directors, managers, and specialists use our program to become AI leaders in finance, healthcare, and real estate across the UAE.',
+  },
+}
+
+export const metadata = {
+  title: `${caseStudy.client} Case Study`,
+  description: caseStudy.description,
+}
+
+## Overview
+
+In today's AI-driven world, staying competitive means mastering artificial intelligence. Knowledge delivers a practical, fast-track program designed specifically for busy UAE professionals who want to lead their industry's AI transformation.
+
+Our program stands out through three key pillars:
+- Learn by doing: Work on real UAE industry projects
+- Expert guidance: Weekly mentorship from leading tech professionals
+- Career impact: 89% of graduates implement AI solutions within 3 months
+
+## What we did
+
+<TagList>
+  <TagListItem>Industry-specific Projects</TagListItem>
+  <TagListItem>1-on-1 Expert Mentorship</TagListItem>
+  <TagListItem>Career Acceleration</TagListItem>
+</TagList>
+
+<Blockquote
+  author={{ name: 'Emily Selman', role: 'Director of Education at Knowledge' }}
+  image={{ src: imageEmilySelman }}
+>
+  Our graduates don't just learn AI - they transform their careers. We've seen directors, managers, and specialists use our program to become AI leaders in finance, healthcare, and real estate across the UAE.
+</Blockquote>
+
+<StatList>
+  <StatListItem value="12" label="Weeks to mastery" />
+  <StatListItem value="89%" label="Apply AI at work" />
+  <StatListItem value="40%" label="Salary increase" />
+  <StatListItem value="100+" label="Success stories" />
+</StatList>
