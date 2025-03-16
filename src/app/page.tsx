@@ -201,25 +201,24 @@ export const metadata: Metadata = {
     'Shaping the future of AI from UAE to the world.',
 }
 
-export default async function Home() {
-  let caseStudies = (await loadCaseStudies()).slice(0, 3)
-
+export default function Home() {
   return (
     <>
       <Container className="mt-24 sm:mt-32 md:mt-56">
-        <FadeIn className="max-w-3xl">
-          <h1 className="font-display text-5xl font-medium tracking-tight [text-wrap:balance] text-neutral-950 sm:text-7xl">
-          Shaping the future of AI from UAE to the world.
+        <div className="max-w-3xl">
+          <h1 className="font-display text-5xl font-medium tracking-tight text-neutral-950 [text-wrap:balance] sm:text-7xl">
+            Empowering UAE&apos;s Digital Future with AI
           </h1>
           <p className="mt-6 text-xl text-neutral-600">
-          We&aposre building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
+            We&apos;re a team of AI specialists helping businesses in the UAE
+            transform through innovative artificial intelligence solutions.
           </p>
-        </FadeIn>
+        </div>
       </Container>
 
       <Clients />
 
-      <CaseStudies caseStudies={caseStudies} />
+      <CaseStudies caseStudies={[]} />
 
       <Testimonial
         className="mt-24 sm:mt-32 lg:mt-40"

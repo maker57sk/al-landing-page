@@ -1,4 +1,3 @@
-
 import { type Metadata } from 'next'
 
 import { Blockquote } from '@/components/Blockquote'
@@ -239,11 +238,10 @@ export const metadata: Metadata = {
 export default function Process() {
   return (
     <>
-      <PageIntro eyebrow="Our process" title="How we work">
+      <PageIntro eyebrow="Our Process" title="How we&apos;ll work together">
         <p>
-          We follow a systematic approach to AI consultation and implementation,
-          ensuring that every solution we deliver is practical, ethical, and
-          aligned with your business objectives.
+          We believe in a systematic approach that doesn&apos;t just deliver
+          solutions, but transforms your business for the AI era.
         </p>
       </PageIntro>
 
