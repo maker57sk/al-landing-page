@@ -37,29 +37,29 @@ function Clients() {
     <div className="mt-24 rounded-4xl bg-neutral-950 py-20 sm:mt-32 sm:py-32 lg:mt-56">
       <SectionIntro
         eyebrow="Join Our Vision"
-        title="Be Part of UAE's AI Revolution, Not Just a Spectator."
+        title="Be Part of UAE&apos;s AI Revolution, Not Just a Spectator."
         invert
       >
         <p>
-        We're not just building technology - we're shaping the future of AI in the Middle East. Our team is writing the playbook for the next decade of innovation..
+        We&apos;re not just building technology - we&apos;re shaping the future of AI in the Middle East. Our team is writing the playbook for the next decade of innovation.
         </p>
       </SectionIntro>
       <Container className="mt-16">
         <GridList>
           <GridListItem title="Pioneering Spirit" invert>
-          Join the architects of UAE's AI future. Our team members 
-          aren't just witnessing the AI revolution - they're actively shaping it, 
+          Join the architects of UAE&apos;s AI future. Our team members 
+          aren&apos;t just witnessing the AI revolution - they&apos;re actively shaping it, 
           working on projects that will define the next decade.
           </GridListItem>
           <GridListItem title="Innovation Freedom" invert>
-          We've created an environment where breakthrough ideas 
+          We&apos;ve created an environment where breakthrough ideas 
           flourish. Our flexible approach means you can pursue your vision 
           while contributing to projects that are transforming industries.
           </GridListItem>
-          <GridListItem title=" Global Impact" invert>
-         Your work here doesn't just stay in UAE - it reaches globally. 
-         We're building solutions that are setting new standards 
-         for AI innovation worldwide, and we're just getting started.
+          <GridListItem title="Global Impact" invert>
+         Your work here doesn&apos;t just stay in UAE - it reaches globally. 
+         We&apos;re building solutions that are setting new standards 
+         for AI innovation worldwide, and we&apos;re just getting started.
           </GridListItem>
         </GridList>
       </Container>
@@ -122,18 +122,18 @@ function Services() {
     <>
       <SectionIntro
         // eyebrow="Services"
-        title="Empowering UAE's AI Revolution through Comprehensive Solutions"
+        title="Empowering UAE&apos;s AI Revolution through Comprehensive Solutions"
         className="mt-24 sm:mt-32 lg:mt-40"
       >
         <p>
-          We provide cutting-edge AI solutions aligned with UAE's National Strategy
+          We provide cutting-edge AI solutions aligned with UAE&apos;s National Strategy
           for Artificial Intelligence 2031, helping organizations transform and innovate.
         </p>
       </SectionIntro>
       <Container className="mt-16">
         <div className="mb-16">
           <h2 className="font-display text-3xl font-medium tracking-tight text-neutral-950 mb-8">
-            Join UAE's AI Revolution
+            Join UAE&apos;s AI Revolution
           </h2>
           <p className="text-neutral-600 mb-8">
             The United Arab Emirates is rapidly becoming a global leader in artificial intelligence, 
@@ -176,17 +176,17 @@ function Services() {
             </ListItem>
             <ListItem title="AI Consulting Services">
               Expert guidance for AI strategy development, implementation, and
-              optimization, ensuring alignment with UAE's AI regulations and
+              optimization, ensuring alignment with UAE&apos;s AI regulations and
               business objectives.
             </ListItem>
             <ListItem title="AI Marketplace">
               Connect with verified AI solution providers, explore cutting-edge
-              technologies, and find the perfect match for your organization's
+              technologies, and find the perfect match for your organization&apos;s
               AI needs.
             </ListItem>
             <ListItem title="Investment Facilitation">
               Bridge the gap between innovative AI startups and investors,
-              facilitating growth in the UAE's AI ecosystem through strategic
+              facilitating growth in the UAE&apos;s AI ecosystem through strategic
               partnerships and funding opportunities.
             </ListItem>
           </List>
@@ -207,10 +207,10 @@ export default function Home() {
       <Container className="mt-24 sm:mt-32 md:mt-56">
         <div className="max-w-3xl">
           <h1 className="font-display text-5xl font-medium tracking-tight text-neutral-950 [text-wrap:balance] sm:text-7xl">
-            Empowering UAE';s Digital Future with AI
+            Empowering UAE&apos;s Digital Future with AI
           </h1>
           <p className="mt-6 text-xl text-neutral-600">
-            We';re a team of AI specialists helping businesses in the UAE
+            We&apos;re a team of AI specialists helping businesses in the UAE
             transform through innovative artificial intelligence solutions.
           </p>
         </div>
@@ -226,7 +226,7 @@ export default function Home() {
       >
        The AIML.AE platform has been instrumental in accelerating our AI initiatives,
         providing access to top talent and innovative solutions that align perfectly
-        with UAE's AI strategy and regulatory framework.
+        with UAE&apos;s AI strategy and regulatory framework.
       </Testimonial>
 
       <Services />

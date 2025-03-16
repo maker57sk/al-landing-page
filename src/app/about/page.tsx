@@ -203,7 +203,7 @@ export default async function About() {
           </p>
           <p>
             Our commitment to excellence is reflected in how we operate. We invest heavily 
-            in our team';s continuous learning, foster an environment of innovation, and 
+            in our team&apos;s continuous learning, foster an environment of innovation, and 
             maintain deep partnerships with leading AI research institutions. This enables 
             us to stay at the forefront of AI advancement while delivering practical, 
             impactful solutions for our clients.
