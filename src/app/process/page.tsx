@@ -212,7 +212,7 @@ function Values() {
             build internal AI capabilities.
           </GridListItem>
           <GridListItem title="Transparent">
-            We maintain complete clarity about our AI models' capabilities,
+            We maintain complete clarity about our AI models&apos; capabilities,
             limitations, and decision-making processes.
           </GridListItem>
           <GridListItem title="Innovative">

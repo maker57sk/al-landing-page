@@ -25,26 +25,31 @@ function Office({
   )
 }
 
-export function Offices({
-  invert = false,
-  ...props
-}: React.ComponentPropsWithoutRef<'ul'> & { invert?: boolean }) {
+interface OfficesProps {
+  className?: string
+}
+
+export function Offices({ className }: OfficesProps) {
   return (
-    <ul role="list" {...props}>
-      <li>
-        <Office name="Copenhagen" invert={invert}>
-          1 Carlsberg Gate
-          <br />
-          1260, København, Denmark
-        </Office>
-      </li>
-      <li>
-        <Office name="Billund" invert={invert}>
-          24 Lego Allé
-          <br />
-          7190, Billund, Denmark
-        </Office>
-      </li>
-    </ul>
+    <div className={className}>
+      <div>
+        <h4 className="font-display text-base font-semibold text-neutral-950">
+          Dubai Office
+        </h4>
+        <p className="mt-4 text-sm text-neutral-700">
+          Dubai Silicon Oasis<br />
+          Dubai, UAE
+        </p>
+      </div>
+      <div>
+        <h4 className="font-display text-base font-semibold text-neutral-950">
+          Abu Dhabi Office
+        </h4>
+        <p className="mt-4 text-sm text-neutral-700">
+          Masdar City<br />
+          Abu Dhabi, UAE
+        </p>
+      </div>
+    </div>
   )
 }
