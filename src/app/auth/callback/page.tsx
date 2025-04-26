@@ -21,8 +21,10 @@ export default function AuthCallbackPage() {
           await supabase.auth.exchangeCodeForSession(code)
           console.log('Authentication successful')
           
-          // Redirect to the desired page after successful authentication
-          router.push(next)
+          // Redirect with a force reload to ensure fresh state
+          // Use window.location for a hard navigation instead of router.push
+          console.log('Redirecting to:', next)
+          window.location.href = next
         } catch (error) {
           console.error('Error exchanging code for session:', error)
           router.push('/auth/error')

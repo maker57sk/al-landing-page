@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Container } from '@/components/Container'
@@ -8,11 +8,44 @@ import { FadeIn } from '@/components/FadeIn'
 import { useAuth } from '@/contexts/AuthContext'
 
 export default function LoginPage() {
-  const { signInWithGoogle, signInWithMicrosoft, isLoading } = useAuth()
+  const { signInWithEmail, signInWithGoogle, signInWithMicrosoft, isLoading, user } = useAuth()
   const [authLoading, setAuthLoading] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
   const next = searchParams.get('next') || '/'
+
+  // Check if user is already authenticated
+  useEffect(() => {
+    if (user && !isLoading) {
+      console.log('User already logged in, redirecting to:', next)
+      window.location.href = next
+    }
+  }, [user, isLoading, next])
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrorMessage('')
+    setAuthLoading(true)
+    
+    try {
+      const result = await signInWithEmail(email, password)
+      if (result.error) {
+        setErrorMessage(result.error)
+      } else {
+        // Successful login, redirect with hard refresh
+        console.log('Login successful, redirecting to:', next)
+        window.location.href = next
+      }
+    } catch (error) {
+      setErrorMessage('Failed to sign in. Please check your credentials.')
+      console.error('Login error:', error)
+    } finally {
+      setAuthLoading(false)
+    }
+  }
 
   const handleGoogleLogin = async () => {
     setAuthLoading(true)
@@ -24,6 +57,27 @@ export default function LoginPage() {
     setAuthLoading(true)
     await signInWithMicrosoft()
     // Note: The actual redirect happens in the callback page
+  }
+
+  // If still loading auth state, show loading spinner
+  if (isLoading) {
+    return (
+      <Container className="mt-16 md:mt-24">
+        <FadeIn>
+          <div className="mx-auto max-w-md flex justify-center items-center min-h-[50vh]">
+            <div className="text-center">
+              <div className="mb-4">
+                <div className="relative h-12 w-12 mx-auto animate-spin">
+                  <div className="absolute h-full w-full rounded-full border-4 border-gray-200"></div>
+                  <div className="absolute h-full w-full rounded-full border-4 border-neutral-950 border-t-transparent"></div>
+                </div>
+              </div>
+              <h2 className="text-lg font-semibold text-neutral-950">Loading...</h2>
+            </div>
+          </div>
+        </FadeIn>
+      </Container>
+    )
   }
 
   return (
@@ -38,6 +92,92 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-10">
+            {/* Email/Password Login Form */}
+            <form onSubmit={handleEmailLogin} className="mb-6 space-y-4">
+              {errorMessage && (
+                <div className="rounded-md bg-red-50 p-3">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-red-800">{errorMessage}</h3>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-neutral-700">
+                  Email address
+                </label>
+                <div className="mt-1">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="block w-full rounded-md border-0 py-2 px-3 text-neutral-950 shadow-sm ring-1 ring-inset ring-neutral-300 placeholder:text-neutral-400 focus:ring-2 focus:ring-inset focus:ring-neutral-600 sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-neutral-700">
+                  Password
+                </label>
+                <div className="mt-1">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="block w-full rounded-md border-0 py-2 px-3 text-neutral-950 shadow-sm ring-1 ring-inset ring-neutral-300 placeholder:text-neutral-400 focus:ring-2 focus:ring-inset focus:ring-neutral-600 sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="text-sm">
+                  <Link href="/auth/reset-password" className="font-medium text-neutral-800 hover:underline">
+                    Forgot your password?
+                  </Link>
+                </div>
+                <div className="text-sm">
+                  <Link href="/auth/signup" className="font-medium text-neutral-800 hover:underline">
+                    Create an account
+                  </Link>
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  disabled={authLoading || isLoading}
+                  className="flex w-full justify-center rounded-md bg-neutral-950 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:opacity-70"
+                >
+                  {authLoading ? 'Signing in...' : 'Sign in'}
+                </button>
+              </div>
+            </form>
+
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-neutral-300"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-white px-2 text-neutral-500">Or continue with</span>
+              </div>
+            </div>
+
             <div className="space-y-4">
               <button
                 onClick={handleGoogleLogin}

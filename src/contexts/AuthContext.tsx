@@ -8,8 +8,12 @@ type AuthContextType = {
   user: User | null
   session: Session | null
   isLoading: boolean
+  signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>
   signInWithGoogle: () => Promise<void>
   signInWithMicrosoft: () => Promise<void>
+  signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>
+  resetPassword: (email: string) => Promise<{ error: string | null }>
+  updatePassword: (password: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
 }
 
@@ -50,6 +54,90 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe()
     }
   }, [])
+
+  // Sign in with email and password
+  const signInWithEmail = async (email: string, password: string) => {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+      
+      if (error) {
+        console.error('Error signing in with email/password:', error)
+        return { error: error.message }
+      }
+      
+      return { error: null }
+    } catch (error) {
+      console.error('Exception during email/password sign in:', error)
+      return { error: 'An unexpected error occurred' }
+    }
+  }
+
+  // Sign up with email and password
+  const signUp = async (email: string, password: string, fullName: string) => {
+    try {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+          },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      
+      if (error) {
+        console.error('Error signing up:', error)
+        return { error: error.message }
+      }
+      
+      return { error: null }
+    } catch (error) {
+      console.error('Exception during sign up:', error)
+      return { error: 'An unexpected error occurred' }
+    }
+  }
+
+  // Reset password (sends reset email)
+  const resetPassword = async (email: string) => {
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/update-password`,
+      })
+      
+      if (error) {
+        console.error('Error resetting password:', error)
+        return { error: error.message }
+      }
+      
+      return { error: null }
+    } catch (error) {
+      console.error('Exception during password reset:', error)
+      return { error: 'An unexpected error occurred' }
+    }
+  }
+
+  // Update password
+  const updatePassword = async (password: string) => {
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password,
+      })
+      
+      if (error) {
+        console.error('Error updating password:', error)
+        return { error: error.message }
+      }
+      
+      return { error: null }
+    } catch (error) {
+      console.error('Exception during password update:', error)
+      return { error: 'An unexpected error occurred' }
+    }
+  }
 
   // Sign in with Google
   const signInWithGoogle = async () => {
@@ -94,8 +182,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     session,
     isLoading,
+    signInWithEmail,
     signInWithGoogle,
     signInWithMicrosoft,
+    signUp,
+    resetPassword,
+    updatePassword,
     signOut,
   }
 

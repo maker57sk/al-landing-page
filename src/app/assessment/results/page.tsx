@@ -5,6 +5,7 @@ import { Button } from '@/components/Button'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
 import { PageIntro } from '@/components/PageIntro'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
 import Link from 'next/link'
 import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 
@@ -227,262 +228,264 @@ export default function AssessmentResults() {
   }
 
   return (
-    <>
-      <PageIntro eyebrow="Your Free Assessment Results" title="Your AI Implementation Opportunities">
-        <p>
-          Based on your business profile, we've identified the following AI implementation 
-          opportunities tailored to your specific needs. Each recommendation includes 
-          expected benefits, implementation complexity, and estimated timeline.
-        </p>
-        <div className="mt-6 flex justify-center">
-          <div className="bg-green-50 rounded-full px-4 py-2 flex items-center">
-            <svg className="h-5 w-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-            </svg>
-            <span className="text-green-700 font-medium">Assessment complete! Your personalized AI roadmap is ready.</span>
-          </div>
-        </div>
-      </PageIntro>
-
-      <Container className="mt-12 md:mt-16">
-        <FadeIn>
-          <div className="mx-auto max-w-5xl">
-            {/* Tabs */}
-            <div className="border-b border-neutral-200">
-              <nav className="-mb-px flex space-x-8">
-                <button
-                  onClick={() => setActiveTab('recommendations')}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === 'recommendations' 
-                      ? 'border-neutral-950 text-neutral-950' 
-                      : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-                  }`}
-                >
-                  Key Recommendations
-                </button>
-                <button
-                  onClick={() => setActiveTab('roadmap')}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === 'roadmap' 
-                      ? 'border-neutral-950 text-neutral-950' 
-                      : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-                  }`}
-                >
-                  Implementation Roadmap
-                </button>
-                <button
-                  onClick={() => setActiveTab('nextSteps')}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === 'nextSteps' 
-                      ? 'border-neutral-950 text-neutral-950' 
-                      : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-                  }`}
-                >
-                  Next Steps
-                </button>
-              </nav>
+    <ProtectedRoute>
+      <>
+        <PageIntro eyebrow="Your Free Assessment Results" title="Your AI Implementation Opportunities">
+          <p>
+            Based on your business profile, we've identified the following AI implementation 
+            opportunities tailored to your specific needs. Each recommendation includes 
+            expected benefits, implementation complexity, and estimated timeline.
+          </p>
+          <div className="mt-6 flex justify-center">
+            <div className="bg-green-50 rounded-full px-4 py-2 flex items-center">
+              <svg className="h-5 w-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              <span className="text-green-700 font-medium">Assessment complete! Your personalized AI roadmap is ready.</span>
             </div>
+          </div>
+        </PageIntro>
 
-            {/* Tab Content */}
-            {activeTab === 'recommendations' && (
-              <div className="mt-8">
-                <div className="flex flex-col md:flex-row gap-8">
-                  {/* Recommendation Cards */}
-                  <div className="md:w-1/3 space-y-4">
-                    {recommendations.map((rec, index) => (
-                      <div 
-                        key={index}
-                        className={`p-4 rounded-lg cursor-pointer transition ${
-                          activeRecommendation === index 
-                            ? 'bg-neutral-950 text-white' 
-                            : 'bg-white border border-neutral-200 hover:bg-neutral-50'
-                        }`}
-                        onClick={() => setActiveRecommendation(index)}
-                      >
-                        <h3 className={`font-semibold ${activeRecommendation === index ? 'text-white' : 'text-neutral-950'}`}>
-                          {rec.title}
-                        </h3>
-                        <div className="mt-2 flex items-center gap-2">
-                          <div className={`h-2 w-2 rounded-full ${rec.impact === 'High' ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
-                          <p className={`text-xs ${activeRecommendation === index ? 'text-white' : 'text-neutral-500'}`}>
-                            {rec.impact} Impact | {rec.complexity} Complexity
-                          </p>
+        <Container className="mt-12 md:mt-16">
+          <FadeIn>
+            <div className="mx-auto max-w-5xl">
+              {/* Tabs */}
+              <div className="border-b border-neutral-200">
+                <nav className="-mb-px flex space-x-8">
+                  <button
+                    onClick={() => setActiveTab('recommendations')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      activeTab === 'recommendations' 
+                        ? 'border-neutral-950 text-neutral-950' 
+                        : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                    }`}
+                  >
+                    Key Recommendations
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('roadmap')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      activeTab === 'roadmap' 
+                        ? 'border-neutral-950 text-neutral-950' 
+                        : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                    }`}
+                  >
+                    Implementation Roadmap
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('nextSteps')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      activeTab === 'nextSteps' 
+                        ? 'border-neutral-950 text-neutral-950' 
+                        : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                    }`}
+                  >
+                    Next Steps
+                  </button>
+                </nav>
+              </div>
+
+              {/* Tab Content */}
+              {activeTab === 'recommendations' && (
+                <div className="mt-8">
+                  <div className="flex flex-col md:flex-row gap-8">
+                    {/* Recommendation Cards */}
+                    <div className="md:w-1/3 space-y-4">
+                      {recommendations.map((rec, index) => (
+                        <div 
+                          key={index}
+                          className={`p-4 rounded-lg cursor-pointer transition ${
+                            activeRecommendation === index 
+                              ? 'bg-neutral-950 text-white' 
+                              : 'bg-white border border-neutral-200 hover:bg-neutral-50'
+                          }`}
+                          onClick={() => setActiveRecommendation(index)}
+                        >
+                          <h3 className={`font-semibold ${activeRecommendation === index ? 'text-white' : 'text-neutral-950'}`}>
+                            {rec.title}
+                          </h3>
+                          <div className="mt-2 flex items-center gap-2">
+                            <div className={`h-2 w-2 rounded-full ${rec.impact === 'High' ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+                            <p className={`text-xs ${activeRecommendation === index ? 'text-white' : 'text-neutral-500'}`}>
+                              {rec.impact} Impact | {rec.complexity} Complexity
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Recommendation Details */}
-                  <div className="md:w-2/3 bg-white rounded-lg border border-neutral-200 shadow-md overflow-hidden">
-                    <div className="bg-neutral-950 px-6 py-4">
-                      <h3 className="text-xl font-semibold text-white">{recommendations[activeRecommendation].title}</h3>
+                      ))}
                     </div>
-                    <div className="p-6">
-                      <div className="flex flex-wrap gap-3 mb-6">
-                        {renderImpactBadge(recommendations[activeRecommendation].impact)}
-                        {renderComplexityBadge(recommendations[activeRecommendation].complexity)}
-                        {renderTimelineBadge(recommendations[activeRecommendation].timeline)}
-                      </div>
-                      
-                      <div className="space-y-4">
-                        <div>
-                          <h4 className="text-base font-semibold">Description</h4>
-                          <p className="mt-1 text-sm text-neutral-600">
-                            {recommendations[activeRecommendation].description}
-                          </p>
-                        </div>
-                        
-                        <div>
-                          <h4 className="text-base font-semibold">Expected Benefits</h4>
-                          <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
-                            {recommendations[activeRecommendation].benefits.map((benefit, index) => (
-                              <li key={index}>{benefit}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        
-                        <div>
-                          <h4 className="text-base font-semibold">Implementation Considerations</h4>
-                          <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
-                            {recommendations[activeRecommendation].considerations.map((consideration, index) => (
-                              <li key={index}>{consideration}</li>
-                            ))}
-                          </ul>
-                        </div>
 
-                        <div className="pt-4 mt-4 border-t border-neutral-200">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-neutral-500">Want to implement this solution?</span>
-                            <Link href="/assessment/solutions">
-                              <Button>Find Providers</Button>
-                            </Link>
+                    {/* Recommendation Details */}
+                    <div className="md:w-2/3 bg-white rounded-lg border border-neutral-200 shadow-md overflow-hidden">
+                      <div className="bg-neutral-950 px-6 py-4">
+                        <h3 className="text-xl font-semibold text-white">{recommendations[activeRecommendation].title}</h3>
+                      </div>
+                      <div className="p-6">
+                        <div className="flex flex-wrap gap-3 mb-6">
+                          {renderImpactBadge(recommendations[activeRecommendation].impact)}
+                          {renderComplexityBadge(recommendations[activeRecommendation].complexity)}
+                          {renderTimelineBadge(recommendations[activeRecommendation].timeline)}
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="text-base font-semibold">Description</h4>
+                            <p className="mt-1 text-sm text-neutral-600">
+                              {recommendations[activeRecommendation].description}
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <h4 className="text-base font-semibold">Expected Benefits</h4>
+                            <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
+                              {recommendations[activeRecommendation].benefits.map((benefit, index) => (
+                                <li key={index}>{benefit}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          
+                          <div>
+                            <h4 className="text-base font-semibold">Implementation Considerations</h4>
+                            <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
+                              {recommendations[activeRecommendation].considerations.map((consideration, index) => (
+                                <li key={index}>{consideration}</li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="pt-4 mt-4 border-t border-neutral-200">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-neutral-500">Want to implement this solution?</span>
+                              <Link href="/assessment/solutions">
+                                <Button>Find Providers</Button>
+                              </Link>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === 'roadmap' && (
-              <div className="mt-8">
-                <div className="text-sm text-neutral-500 mb-4">
-                  Based on your assessment, we recommend this implementation sequence for maximum business impact.
-                </div>
-                
-                <div className="relative">
-                  {/* Timeline */}
-                  <div className="absolute left-12 top-0 h-full w-0.5 bg-neutral-200"></div>
+              {activeTab === 'roadmap' && (
+                <div className="mt-8">
+                  <div className="text-sm text-neutral-500 mb-4">
+                    Based on your assessment, we recommend this implementation sequence for maximum business impact.
+                  </div>
                   
-                  {roadmapPhases.map((phase, index) => (
-                    <div key={index} className="relative mb-16 pl-28">
-                      <div className="absolute left-0 top-0 flex h-24 w-24 items-center justify-center rounded-full bg-neutral-950 text-white">
-                        <span className="text-xl font-semibold">{phase.phase}</span>
-                      </div>
-                      <div className="rounded-lg border border-neutral-200 bg-white p-6 shadow-md">
-                        <div className="flex justify-between items-start mb-4">
-                          <h3 className="text-xl font-semibold">{phase.title}</h3>
-                          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-                            {phase.timeline}
-                          </span>
+                  <div className="relative">
+                    {/* Timeline */}
+                    <div className="absolute left-12 top-0 h-full w-0.5 bg-neutral-200"></div>
+                    
+                    {roadmapPhases.map((phase, index) => (
+                      <div key={index} className="relative mb-16 pl-28">
+                        <div className="absolute left-0 top-0 flex h-24 w-24 items-center justify-center rounded-full bg-neutral-950 text-white">
+                          <span className="text-xl font-semibold">{phase.phase}</span>
                         </div>
-                        <ul className="space-y-2 text-neutral-600">
-                          {phase.tasks.map((task, taskIndex) => (
-                            <li key={taskIndex} className="flex items-start">
-                              <div className="mr-2 mt-1 h-1.5 w-1.5 rounded-full bg-neutral-950"></div>
-                              <span>{task}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <div className="rounded-lg border border-neutral-200 bg-white p-6 shadow-md">
+                          <div className="flex justify-between items-start mb-4">
+                            <h3 className="text-xl font-semibold">{phase.title}</h3>
+                            <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                              {phase.timeline}
+                            </span>
+                          </div>
+                          <ul className="space-y-2 text-neutral-600">
+                            {phase.tasks.map((task, taskIndex) => (
+                              <li key={taskIndex} className="flex items-start">
+                                <div className="mr-2 mt-1 h-1.5 w-1.5 rounded-full bg-neutral-950"></div>
+                                <span>{task}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
 
-                <div className="bg-blue-50 p-4 rounded-lg mt-8">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-sm font-medium text-blue-800">Pro Tip</h3>
-                      <div className="mt-2 text-sm text-blue-700">
-                        <p>This roadmap is customized based on your assessment responses. You can adjust the timeline to fit your organization's capacity and priorities.</p>
+                  <div className="bg-blue-50 p-4 rounded-lg mt-8">
+                    <div className="flex">
+                      <div className="flex-shrink-0">
+                        <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div className="ml-3">
+                        <h3 className="text-sm font-medium text-blue-800">Pro Tip</h3>
+                        <div className="mt-2 text-sm text-blue-700">
+                          <p>This roadmap is customized based on your assessment responses. You can adjust the timeline to fit your organization's capacity and priorities.</p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === 'nextSteps' && (
-              <div className="mt-8">
-                <div className="text-center">
-                  <h2 className="text-2xl font-semibold mb-4">Ready to Start Your AI Journey?</h2>
-                  <p className="text-lg mb-10 max-w-3xl mx-auto">
-                    Our team of experts is ready to help you turn these recommendations into reality.
-                    Schedule a free consultation to discuss your assessment results.
-                  </p>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12 mb-12">
-                    <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 hover:shadow-md transition">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 mb-4">
-                        <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                        </svg>
+              {activeTab === 'nextSteps' && (
+                <div className="mt-8">
+                  <div className="text-center">
+                    <h2 className="text-2xl font-semibold mb-4">Ready to Start Your AI Journey?</h2>
+                    <p className="text-lg mb-10 max-w-3xl mx-auto">
+                      Our team of experts is ready to help you turn these recommendations into reality.
+                      Schedule a free consultation to discuss your assessment results.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12 mb-12">
+                      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 hover:shadow-md transition">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 mb-4">
+                          <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                          </svg>
+                        </div>
+                        <h3 className="text-lg font-semibold mb-2">Schedule a Consultation</h3>
+                        <p className="text-neutral-600 mb-4">Discuss your assessment with our AI experts and refine your implementation plan.</p>
+                        <Link href="/contact">
+                          <Button className="w-full">Book a Call</Button>
+                        </Link>
                       </div>
-                      <h3 className="text-lg font-semibold mb-2">Schedule a Consultation</h3>
-                      <p className="text-neutral-600 mb-4">Discuss your assessment with our AI experts and refine your implementation plan.</p>
-                      <Link href="/contact">
-                        <Button className="w-full">Book a Call</Button>
-                      </Link>
+
+                      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 hover:shadow-md transition">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-4">
+                          <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                          </svg>
+                        </div>
+                        <h3 className="text-lg font-semibold mb-2">Browse AI Solutions</h3>
+                        <p className="text-neutral-600 mb-4">Explore our marketplace of pre-vetted AI solutions aligned with your needs.</p>
+                        <Link href="/assessment/solutions">
+                          <Button className="w-full" invert>Explore Solutions</Button>
+                        </Link>
+                      </div>
+
+                      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 hover:shadow-md transition">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 mb-4">
+                          <svg className="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                        </div>
+                        <h3 className="text-lg font-semibold mb-2">Download Report</h3>
+                        <p className="text-neutral-600 mb-4">Get a detailed PDF of your assessment results and implementation roadmap.</p>
+                        <Button className="w-full" invert>Download PDF</Button>
+                      </div>
                     </div>
 
-                    <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 hover:shadow-md transition">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-4">
-                        <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold mb-2">Browse AI Solutions</h3>
-                      <p className="text-neutral-600 mb-4">Explore our marketplace of pre-vetted AI solutions aligned with your needs.</p>
-                      <Link href="/assessment/solutions">
-                        <Button className="w-full" invert>Explore Solutions</Button>
-                      </Link>
-                    </div>
-
-                    <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 hover:shadow-md transition">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 mb-4">
-                        <svg className="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold mb-2">Download Report</h3>
-                      <p className="text-neutral-600 mb-4">Get a detailed PDF of your assessment results and implementation roadmap.</p>
-                      <Button className="w-full" invert>Download PDF</Button>
-                    </div>
-                  </div>
-
-                  <div className="bg-neutral-50 rounded-lg p-6 mb-8">
-                    <div className="text-left">
-                      <h3 className="text-lg font-semibold mb-2">What our customers say</h3>
-                      <blockquote className="italic text-neutral-700">
-                        "The assessment was incredibly insightful and the implementation roadmap provided us with a clear path forward. We've already implemented the document processing solution and are seeing a 40% reduction in processing time."
-                      </blockquote>
-                      <div className="mt-4 text-sm">
-                        <strong>Ahmed Al-Mansour</strong>, CTO at Gulf Financial Services
+                    <div className="bg-neutral-50 rounded-lg p-6 mb-8">
+                      <div className="text-left">
+                        <h3 className="text-lg font-semibold mb-2">What our customers say</h3>
+                        <blockquote className="italic text-neutral-700">
+                          "The assessment was incredibly insightful and the implementation roadmap provided us with a clear path forward. We've already implemented the document processing solution and are seeing a 40% reduction in processing time."
+                        </blockquote>
+                        <div className="mt-4 text-sm">
+                          <strong>Ahmed Al-Mansour</strong>, CTO at Gulf Financial Services
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </FadeIn>
-      </Container>
-    </>
+              )}
+            </div>
+          </FadeIn>
+        </Container>
+      </>
+    </ProtectedRoute>
   )
 } 

@@ -20,6 +20,8 @@ import { GridPattern } from '@/components/GridPattern'
 import { Logo, Logomark } from '@/components/Logo'
 import { Offices } from '@/components/Offices'
 import { SocialMedia } from '@/components/SocialMedia'
+import { useAuth } from '@/contexts/AuthContext'
+import { LogoutButton } from '@/components/LogoutButton'
 
 const RootLayoutContext = createContext<{
   logoHovered: boolean
@@ -59,6 +61,7 @@ function Header({
   invert?: boolean
 }) {
   let { logoHovered, setLogoHovered } = useContext(RootLayoutContext)!
+  const { user, isLoading } = useAuth()
 
   return (
     <Container>
@@ -81,6 +84,37 @@ function Header({
           />
         </Link>
         <div className="flex items-center gap-x-8">
+          {!isLoading && user ? (
+            <>
+              <Link 
+                href="/profile" 
+                className={clsx(
+                  'text-sm font-semibold transition',
+                  invert ? 'text-white hover:text-neutral-200' : 'text-neutral-950 hover:text-neutral-700'
+                )}
+              >
+                My Account
+              </Link>
+              <LogoutButton 
+                variant="secondary" 
+                className={clsx(
+                  invert ? 'text-white hover:bg-white/10' : 'text-neutral-950 hover:bg-neutral-100'
+                )}
+              >
+                Sign Out
+              </LogoutButton>
+            </>
+          ) : (
+            <Link 
+              href="/auth/login"
+              className={clsx(
+                'text-sm font-semibold transition',
+                invert ? 'text-white hover:text-neutral-200' : 'text-neutral-950 hover:text-neutral-700'
+              )}
+            >
+              Sign In
+            </Link>
+          )}
           <Button href="/contact" invert={invert}>
             Contact us
           </Button>
@@ -140,6 +174,8 @@ function NavigationItem({
 }
 
 function Navigation() {
+  const { user } = useAuth()
+  
   return (
     <nav className="mt-px font-display text-5xl font-medium tracking-tight text-white">
       <NavigationRow>
@@ -150,6 +186,17 @@ function Navigation() {
         <NavigationItem href="/process">Our Process</NavigationItem>
         <NavigationItem href="/blog">Blog</NavigationItem>
       </NavigationRow>
+      {!user && (
+        <NavigationRow>
+          <NavigationItem href="/auth/login">Sign In</NavigationItem>
+          <NavigationItem href="/auth/signup">Create Account</NavigationItem>
+        </NavigationRow>
+      )}
+      {user && (
+        <NavigationRow>
+          <NavigationItem href="/profile">My Account</NavigationItem>
+        </NavigationRow>
+      )}
     </nav>
   )
 }
