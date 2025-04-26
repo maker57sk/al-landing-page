@@ -9,6 +9,7 @@ import { List, ListItem } from '@/components/List'
 import { SectionIntro } from '@/components/SectionIntro'
 import { StylizedImage } from '@/components/StylizedImage'
 import { Testimonial } from '@/components/Testimonial'
+import { Button } from '@/components/Button'
 import logoBrightPath from '@/images/clients/bright-path/logo-light.svg'
 import logoFamilyFund from '@/images/clients/family-fund/logo-light.svg'
 import logoGreenLife from '@/images/clients/green-life/logo-light.svg'
@@ -168,30 +169,166 @@ function Services() {
             </FadeIn>
           </div>
           <List className="mt-16 lg:mt-0 lg:w-1/2 lg:min-w-[33rem] lg:pl-4">
+            <ListItem title="Free AI Business Assessment">
+              Discover your AI potential in just 5 minutes. Our free assessment tool
+              analyzes your business profile to identify high-impact, revenue-generating
+              AI opportunities with detailed ROI projections.
+              <div className="mt-2">
+                <Link href="/assessment">
+                  <span className="text-sm font-semibold text-neutral-950 transition hover:text-neutral-700">
+                    Get Your Free Assessment →
+                  </span>
+                </Link>
+              </div>
+            </ListItem>
             <ListItem title="AI Knowledge Hub">
               Access comprehensive resources, training programs, and certification
               courses tailored for the UAE market, helping professionals and
               organizations master AI technologies.
+            </ListItem>
+            <ListItem title="AI Marketplace">
+              Connect with verified AI solution providers, explore cutting-edge
+              technologies, and find the perfect match for your organization&apos;s
+              AI needs.
+              <div className="mt-2">
+                <Link href="/assessment/solutions">
+                  <span className="text-sm font-semibold text-neutral-950 transition hover:text-neutral-700">
+                    Browse Solutions →
+                  </span>
+                </Link>
+              </div>
             </ListItem>
             <ListItem title="AI Consulting Services">
               Expert guidance for AI strategy development, implementation, and
               optimization, ensuring alignment with UAE&apos;s AI regulations and
               business objectives.
             </ListItem>
-            <ListItem title="AI Marketplace">
-              Connect with verified AI solution providers, explore cutting-edge
-              technologies, and find the perfect match for your organization&apos;s
-              AI needs.
-            </ListItem>
-            <ListItem title="Investment Facilitation">
-              Bridge the gap between innovative AI startups and investors,
-              facilitating growth in the UAE&apos;s AI ecosystem through strategic
-              partnerships and funding opportunities.
-            </ListItem>
           </List>
         </div>
       </Container>
     </>
+  )
+}
+
+function AiAssessmentSection() {
+  return (
+    <div className="mt-24 sm:mt-32 lg:mt-40 bg-neutral-50 py-20 rounded-3xl">
+      <Container>
+        <div className="lg:flex lg:items-center lg:gap-16">
+          <div className="lg:w-1/2">
+            <FadeIn>
+              <div className="mb-4 inline-block rounded-full bg-neutral-950 px-4 py-1.5">
+                <span className="text-sm font-medium uppercase tracking-wider text-white">100% Free</span>
+              </div>
+              <h2 className="font-display text-4xl font-semibold tracking-tight text-neutral-950">
+                Unlock Your AI Potential with Our Free Assessment
+              </h2>
+              <p className="mt-4 text-lg text-neutral-600">
+                In just 5 minutes, discover exactly how AI can transform your business. 
+                Get an instant, personalized roadmap worth AED 5,000 - completely free, no strings attached.
+              </p>
+              <ul className="mt-8 space-y-3">
+                <li className="flex items-center">
+                  <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-950 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                  <span className="ml-3 text-neutral-700">Identify 3+ high-ROI AI opportunities for your business</span>
+                </li>
+                <li className="flex items-center">
+                  <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-950 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                  <span className="ml-3 text-neutral-700">Receive a step-by-step implementation plan with timelines</span>
+                </li>
+                <li className="flex items-center">
+                  <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-950 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                  <span className="ml-3 text-neutral-700">Access UAE-specific AI solutions tailored to your industry</span>
+                </li>
+              </ul>
+              <div className="mt-10 flex flex-wrap gap-4">
+                <Link href="/assessment">
+                  <Button>Start Free Assessment Now</Button>
+                </Link>
+                <Link href="/assessment/solutions">
+                  <Button invert>Explore AI Solutions</Button>
+                </Link>
+              </div>
+              <p className="mt-4 text-sm text-neutral-600">
+                <span className="italic">No credit card or commitment required. Over 500+ businesses assessed.</span>
+              </p>
+            </FadeIn>
+          </div>
+          <div className="mt-10 lg:mt-0 lg:w-1/2">
+            <FadeIn>
+              <div className="rounded-3xl bg-white shadow-lg p-6 lg:p-8">
+                <div className="space-y-6">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
+                      <span className="text-lg font-semibold">1</span>
+                    </div>
+                    <div className="ml-4">
+                      <h3 className="text-lg font-semibold text-neutral-950">
+                        5-Minute Questionnaire
+                      </h3>
+                      <p className="text-neutral-600">
+                        Quick questions about your business needs and challenges
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
+                      <span className="text-lg font-semibold">2</span>
+                    </div>
+                    <div className="ml-4">
+                      <h3 className="text-lg font-semibold text-neutral-950">
+                        Instant AI Analysis
+                      </h3>
+                      <p className="text-neutral-600">
+                        Our AI engine immediately processes your data
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
+                      <span className="text-lg font-semibold">3</span>
+                    </div>
+                    <div className="ml-4">
+                      <h3 className="text-lg font-semibold text-neutral-950">
+                        Personalized AI Roadmap
+                      </h3>
+                      <p className="text-neutral-600">
+                        Get tailored AI recommendations with ROI estimates
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
+                      <span className="text-lg font-semibold">4</span>
+                    </div>
+                    <div className="ml-4">
+                      <h3 className="text-lg font-semibold text-neutral-950">
+                        Implementation Guide
+                      </h3>
+                      <p className="text-neutral-600">
+                        Access a ready-to-use plan and UAE-specific solutions
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+      </Container>
+    </div>
   )
 }
 
@@ -211,21 +348,31 @@ export default function Home() {
           <p className="mt-6 text-xl text-neutral-600">
           We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
           </p>
+          <div className="mt-8 flex gap-4">
+            <Link href="/assessment">
+              <Button>FREE AI Business Assessment</Button>
+            </Link>
+            <Link href="/contact">
+              <Button invert>Contact Us</Button>
+            </Link>
+          </div>
         </div>
       </Container>
 
       <Clients />
 
+      <AiAssessmentSection />
+
       <CaseStudies caseStudies={[]} />
 
-      <Testimonial
+      {/* <Testimonial
         className="mt-24 sm:mt-32 lg:mt-40"
         client={{ name: 'Phobia', logo: logoPhobiaDark }}
       >
        The AIML.AE platform has been instrumental in accelerating our AI initiatives,
         providing access to top talent and innovative solutions that align perfectly
         with UAE&apos;s AI strategy and regulatory framework.
-      </Testimonial>
+      </Testimonial> */}
 
       <Services />
 

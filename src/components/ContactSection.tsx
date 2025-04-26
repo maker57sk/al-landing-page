@@ -12,9 +12,12 @@ export function ContactSection() {
             <h2 className="font-display text-3xl font-medium [text-wrap:balance] text-white sm:text-4xl">
               Tell us about your project
             </h2>
-            <div className="mt-6 flex">
+            <div className="mt-6 flex flex-wrap gap-4">
               <Button href="/contact" invert>
-                Say Hej
+                Contact Us
+              </Button>
+              <Button href="/assessment" invert>
+                Free 5-Min AI Assessment
               </Button>
             </div>
             {/* <div className="mt-10 border-t border-white/10 pt-10">
