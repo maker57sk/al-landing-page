@@ -345,16 +345,16 @@ export default function Home() {
           <h1 className="font-display text-5xl font-medium tracking-tight text-neutral-950 [text-wrap:balance] sm:text-7xl">
           Shaping the future of AI from UAE to the world.
           </h1>
-          <p className="mt-6 text-xl text-neutral-600">
+          {/* <p className="mt-6 text-xl text-neutral-600">
           We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
-          </p>
+          </p> */}
           <div className="mt-8 flex gap-4">
             <Link href="/assessment">
               <Button>FREE AI Business Assessment</Button>
             </Link>
-            <Link href="/contact">
+            {/* <Link href="/contact">
               <Button invert>Contact Us</Button>
-            </Link>
+            </Link> */}
           </div>
         </div>
       </Container>
