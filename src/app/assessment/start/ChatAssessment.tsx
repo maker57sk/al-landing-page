@@ -54,10 +54,10 @@ export default function ChatAssessment() {
   const questions = [
     {
       id: 'welcome',
-      content: "👋 Hi there! I'm your AI Assessment Assistant. I'll help you discover how AI can transform your business. This will only take about 5 minutes, and you'll get a personalized report at the end. Ready to start?",
+      content: "�� Hi there! I'm your **AI Assessment Assistant**. I'll help you discover how AI can transform your business in just **2 minutes**. You'll get a **personalized report** at the end.\n\n\n\n\n\n\nReady to start?",
       options: [
         { label: "Yes, let's begin!", value: "start" },
-        { label: "Tell me more first", value: "more-info" }
+        // { label: "Tell me more first", value: "more-info" }
       ]
     },
     {
@@ -68,7 +68,7 @@ export default function ChatAssessment() {
     },
     {
       id: 'industry',
-      content: "Thanks! And what industry is {{company-name}} in?",
+      content: "Thanks! And what industry is **{{company-name}}** in?",
       field: 'industry',
       options: [
         { label: "Finance & Banking", value: "finance" },
@@ -83,7 +83,7 @@ export default function ChatAssessment() {
     },
     {
       id: 'company-size',
-      content: "And how big is your team at {{company-name}}?",
+      content: "How big is your team at **{{company-name}}**?",
       field: 'company-size',
       options: [
         { label: "Small (1-50 employees)", value: "small" },
@@ -94,7 +94,7 @@ export default function ChatAssessment() {
     },
     {
       id: 'region',
-      content: "Where is {{company-name}} primarily operating?",
+      content: "Where is **{{company-name}}** primarily operating?",
       field: 'region',
       options: [
         { label: "UAE", value: "uae" },
@@ -108,14 +108,14 @@ export default function ChatAssessment() {
     },
     {
       id: 'tech-transition',
-      content: "Thanks for sharing that information about {{company-name}}! Now, let's talk about your technology landscape. This will help us understand what AI solutions might work best for you.",
+      content: "Thanks for sharing that information about **{{company-name}}**! Now, let's talk about your **technology landscape**. This will help us understand what AI solutions might work best for you.",
       options: [
-        { label: "Sounds good", value: "continue" }
+        { label: "Continue", value: "continue" }
       ]
     },
     {
       id: 'data-availability',
-      content: "What types of data does {{company-name}} collect and store?",
+      content: "What types of **data** does {{company-name}} collect and store?",
       field: 'data-availability',
       options: [
         { label: "Structured data", value: "structured", hint: "Databases, spreadsheets, tables, etc." },
@@ -127,7 +127,7 @@ export default function ChatAssessment() {
     },
     {
       id: 'tech-infrastructure',
-      content: "How would you describe {{company-name}}'s current technology infrastructure?",
+      content: "How would you describe {{company-name}}'s current **technology infrastructure**?",
       field: 'tech-infrastructure',
       options: [
         { label: "Advanced", value: "advanced", hint: "Cloud-based, modern tech stack" },
@@ -138,7 +138,7 @@ export default function ChatAssessment() {
     },
     {
       id: 'ai-experience',
-      content: "What's {{company-name}}'s experience with AI so far?",
+      content: "What's {{company-name}}'s **experience with AI** so far?",
       field: 'ai-experience',
       options: [
         { label: "Extensive", value: "extensive", hint: "Multiple AI implementations" },
@@ -149,14 +149,14 @@ export default function ChatAssessment() {
     },
     {
       id: 'business-transition',
-      content: "Great! You're more than halfway done. 🎉 Now let's talk about your business goals and challenges to help us provide tailored AI recommendations.",
+      content: "✨ Great! You're more than **halfway done**! ✨\nNow let's talk about your **business goals** and challenges to help us provide tailored AI recommendations.",
       options: [
         { label: "Let's continue", value: "continue" }
       ]
     },
     {
       id: 'primary-goals',
-      content: "What are {{company-name}}'s primary goals for implementing AI?",
+      content: "What are {{company-name}}'s **primary goals** for implementing AI?",
       field: 'primary-goals',
       options: [
         { label: "Improving operational efficiency", value: "efficiency" },
@@ -169,14 +169,14 @@ export default function ChatAssessment() {
     },
     {
       id: 'business-challenges',
-      content: "Last question! What specific business challenges is {{company-name}} trying to solve with AI? Feel free to share details - this helps us provide more accurate recommendations.",
+      content: "**Last question!** What specific business challenges is {{company-name}} trying to solve with AI?",
       field: 'business-challenges',
       type: 'text',
       isLongText: true
     },
     {
       id: 'completion',
-      content: "Thank you for completing the assessment! 🎉 I'm generating your personalized AI opportunities report now...",
+      content: "🎉 **Thank you for completing the assessment!** 🎉\n\nI'm generating your **personalized AI opportunities report** now...",
       isCompletion: true
     }
   ]
@@ -203,6 +203,12 @@ export default function ChatAssessment() {
       messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight
     }
   }, [messages])
+
+  // Process markdown-like syntax in messages
+  const processMessageContent = (content: string) => {
+    // Replace **text** with <strong>text</strong> for bold emphasis
+    return content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+  }
 
   // Handle form data updates and show typing indicators between messages
   const handleOptionSelect = async (value: string, questionId: string) => {
@@ -388,9 +394,9 @@ export default function ChatAssessment() {
     
     if (message.role === 'assistant') {
       return (
-        <div className="flex flex-col space-y-3 max-w-[80%]">
+        <div className="flex flex-col space-y-3 max-w-[85%]">
           <div className="assistant-message p-4">
-            {message.content}
+            <div dangerouslySetInnerHTML={{ __html: processMessageContent(message.content) }} />
           </div>
           
           {message.options && message.options.length > 0 && (
@@ -399,7 +405,7 @@ export default function ChatAssessment() {
                 <button
                   key={option.value}
                   onClick={() => handleOptionSelect(option.value, message.id)}
-                  className="option-button"
+                  className="option-button hover:scale-105 transition-transform"
                 >
                   {option.label}
                   {option.hint && <div className="option-hint">{option.hint}</div>}
@@ -411,7 +417,7 @@ export default function ChatAssessment() {
       )
     } else {
       return (
-        <div className="user-message p-3 max-w-[80%]">
+        <div className="user-message p-3 max-w-[85%]">
           {message.content}
         </div>
       )
@@ -432,7 +438,7 @@ export default function ChatAssessment() {
   // Generate motivational messages based on progress
   const getMotivationalMessage = () => {
     if (progress < 30) return "Just starting out! 🚀"
-    if (progress < 60) return "You're doing great! 👍"
+    if (progress < 60) return "You're making great progress! 👍"
     if (progress < 90) return "Almost there! 🙌"
     return "Final stretch! 🏁"
   }
@@ -442,12 +448,12 @@ export default function ChatAssessment() {
       {/* Progress bar */}
       <div className="progress-container">
         <div className="flex justify-between text-sm mb-1">
-          <span>{getMotivationalMessage()}</span>
-          <span>{progress}% Complete</span>
+          <span className="font-medium">{getMotivationalMessage()}</span>
+          <span className="font-medium">{progress}% Complete</span>
         </div>
         <div className="progress-bar">
           <div 
-            className="progress-fill"
+            className="progress-fill transition-all duration-500 ease-in-out"
             style={{ width: `${progress}%` }}
           ></div>
         </div>
@@ -457,12 +463,12 @@ export default function ChatAssessment() {
       </div>
 
       {/* Chat container */}
-      <div className="chat-container">
+      <div className="chat-container shadow-lg">
         <div className="flex flex-col h-full">
           {/* Chat header */}
           <div className="chat-header">
             <div className="flex items-center">
-              <div className="assistant-avatar h-10 w-10 rounded-full flex items-center justify-center text-white">
+              <div className="assistant-avatar h-10 w-10 rounded-full flex items-center justify-center text-white pulse-animation">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                 </svg>
@@ -470,7 +476,12 @@ export default function ChatAssessment() {
               <div className="ml-3">
                 <div className="font-medium">AI Assessment Assistant</div>
                 <div className="text-xs text-neutral-500">
-                  {isSubmitting ? 'Processing your assessment...' : 'Online'}
+                  {isSubmitting ? 'Processing your assessment...' : 
+                    <span className="flex items-center">
+                      <span className="inline-block h-2 w-2 rounded-full bg-green-500 mr-1 animate-pulse"></span> 
+                      Online
+                    </span>
+                  }
                 </div>
               </div>
             </div>
@@ -478,7 +489,7 @@ export default function ChatAssessment() {
           
           {/* Chat messages */}
           <div className="chat-messages flex-1 overflow-y-auto" ref={messagesContainerRef}>
-            <div className="flex flex-col space-y-4">
+            <div className="flex flex-col space-y-4 p-1">
               {messages.map((message) => (
                 <div 
                   key={message.id} 
@@ -503,7 +514,7 @@ export default function ChatAssessment() {
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
                     placeholder="Type your answer here..."
-                    className="message-input"
+                    className="message-input focus:ring-2 focus:ring-blue-300 transition-all"
                     disabled={isSubmitting}
                     autoFocus
                   />
@@ -511,7 +522,7 @@ export default function ChatAssessment() {
                 <button
                   type="submit"
                   disabled={!userInput.trim() || isSubmitting}
-                  className="send-button"
+                  className="send-button hover:bg-blue-600 transition-colors"
                   aria-label="Send message"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-white">
@@ -531,7 +542,7 @@ export default function ChatAssessment() {
             <svg className="mr-1 h-4 w-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
-            100% secure and confidential
+            <strong>100% secure and confidential</strong>
           </div>
           <div>We never share your information with third parties.</div>
         </div>

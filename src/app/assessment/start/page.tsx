@@ -28,7 +28,7 @@ export default function AssessmentStart() {
         <PageIntro eyebrow="Free 5-Minute Assessment" title="Unlock Your Business's AI Potential">
           <p>
             Chat with our AI assistant to discover how artificial intelligence can transform your business.
-            This interactive assessment is completely free and takes just 5 minutes to complete.
+            {/* This interactive assessment is completely free and takes just 5 minutes to complete. */}
           </p>
           <div className="mt-4 flex items-center justify-center space-x-4">
             <div className="flex items-center">
