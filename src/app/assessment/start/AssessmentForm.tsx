@@ -265,7 +265,7 @@ export default function AssessmentForm() {
                     <option value="other">Other</option>
                   </select>
                 </div>
-                <p className="mt-1 text-xs text-neutral-500">We'll provide regionally compliant AI solutions.</p>
+                <p className="mt-1 text-xs text-neutral-500">We&apos;ll provide regionally compliant AI solutions.</p>
               </div>
             </div>
           </>
@@ -330,7 +330,7 @@ export default function AssessmentForm() {
 
               <div className="sm:col-span-6">
                 <label htmlFor="ai-experience" className="block text-sm font-medium leading-6 text-neutral-950">
-                  What is your organization's experience with AI?
+                  What is your organization&apos;s experience with AI?
                 </label>
                 <div className="mt-2">
                   <select
@@ -348,7 +348,7 @@ export default function AssessmentForm() {
                     <option value="none">No experience with AI</option>
                   </select>
                 </div>
-                <p className="mt-1 text-xs text-neutral-500">We'll tailor the complexity of our recommendations based on your AI maturity.</p>
+                <p className="mt-1 text-xs text-neutral-500">We&apos;ll tailor the complexity of our recommendations based on your AI maturity.</p>
               </div>
             </div>
           </>

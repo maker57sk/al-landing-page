@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
 import { useAuth } from '@/contexts/AuthContext'
 
-export default function LoginPage() {
+function LoginContent() {
   const { signInWithEmail, signInWithGoogle, signInWithMicrosoft, isLoading, user } = useAuth()
   const [authLoading, setAuthLoading] = useState(false)
   const [email, setEmail] = useState('')
@@ -247,5 +247,32 @@ export default function LoginPage() {
         </div>
       </FadeIn>
     </Container>
+  )
+}
+
+// Loading fallback for the Suspense boundary
+function LoginPageLoading() {
+  return (
+    <Container className="mt-16 md:mt-24">
+      <div className="mx-auto max-w-md flex justify-center items-center min-h-[50vh]">
+        <div className="text-center">
+          <div className="mb-4">
+            <div className="relative h-12 w-12 mx-auto animate-spin">
+              <div className="absolute h-full w-full rounded-full border-4 border-gray-200"></div>
+              <div className="absolute h-full w-full rounded-full border-4 border-neutral-950 border-t-transparent"></div>
+            </div>
+          </div>
+          <h2 className="text-lg font-semibold text-neutral-950">Loading...</h2>
+        </div>
+      </div>
+    </Container>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoginPageLoading />}>
+      <LoginContent />
+    </Suspense>
   )
 } 

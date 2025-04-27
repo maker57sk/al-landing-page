@@ -232,7 +232,7 @@ export default function AssessmentResults() {
       <>
         <PageIntro eyebrow="Your Free Assessment Results" title="Your AI Implementation Opportunities">
           <p>
-            Based on your business profile, we've identified the following AI implementation 
+            Based on your business profile, we&apos;ve identified the following AI implementation 
             opportunities tailored to your specific needs. Each recommendation includes 
             expected benefits, implementation complexity, and estimated timeline.
           </p>
@@ -412,7 +412,7 @@ export default function AssessmentResults() {
                       <div className="ml-3">
                         <h3 className="text-sm font-medium text-blue-800">Pro Tip</h3>
                         <div className="mt-2 text-sm text-blue-700">
-                          <p>This roadmap is customized based on your assessment responses. You can adjust the timeline to fit your organization's capacity and priorities.</p>
+                          <p>This roadmap is customized based on your assessment responses. You can adjust the timeline to fit your organization&apos;s capacity and priorities.</p>
                         </div>
                       </div>
                     </div>
@@ -472,7 +472,7 @@ export default function AssessmentResults() {
                       <div className="text-left">
                         <h3 className="text-lg font-semibold mb-2">What our customers say</h3>
                         <blockquote className="italic text-neutral-700">
-                          "The assessment was incredibly insightful and the implementation roadmap provided us with a clear path forward. We've already implemented the document processing solution and are seeing a 40% reduction in processing time."
+                          &quot;The assessment was incredibly insightful and the implementation roadmap provided us with a clear path forward. We&apos;ve already implemented the document processing solution and are seeing a 40% reduction in processing time.&quot;
                         </blockquote>
                         <div className="mt-4 text-sm">
                           <strong>Ahmed Al-Mansour</strong>, CTO at Gulf Financial Services

@@ -246,7 +246,7 @@ export default function ZapierSolutionsMarketplace() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <h3 className="mt-2 text-lg font-semibold text-neutral-900">No matching solutions</h3>
-                <p className="mt-1 text-neutral-600">Try adjusting your filters or search term to find what you're looking for.</p>
+                <p className="mt-1 text-neutral-600">Try adjusting your filters or search term to find what you&apos;re looking for.</p>
                 <div className="mt-6">
                   <button
                     onClick={clearFilters}

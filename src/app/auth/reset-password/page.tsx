@@ -44,7 +44,7 @@ export default function ResetPasswordPage() {
           <div className="text-center">
             <h1 className="text-3xl font-semibold text-neutral-950">Reset Password</h1>
             <p className="mt-2 text-lg text-neutral-600">
-              Enter your email address and we'll send you a link to reset your password.
+              Enter your email address and we&apos;ll send you a link to reset your password.
             </p>
           </div>
 
