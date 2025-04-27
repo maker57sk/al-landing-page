@@ -5,6 +5,7 @@ import WhatsAppWidget from '@/components/WhatsAppWidget'
 import { AuthProvider } from '@/contexts/AuthContext'
 
 import '@/styles/tailwind.css'
+import '@/styles/animations.css'
 
 export const metadata: Metadata = {
   title: {

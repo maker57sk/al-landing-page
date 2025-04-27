@@ -24,6 +24,8 @@ import { type CaseStudy, type MDXEntry, loadCaseStudies } from '@/lib/mdx'
 import { PulsatingButton } from "@/components/magicui/pulsating-button";
 import { AnimatedList } from "@/components/magicui/animated-list";
 import { AuroraText } from '@/components/magicui/aurora-text'
+import { AiAssessmentClient } from '@/components/AiAssessmentClient'
+import { AssessmentStepsClient } from '@/components/AssessmentStepsClient'
 
 const clients = [
   ['Technology Innovation Institute', logoPhobiaLight],
@@ -219,109 +221,10 @@ function AiAssessmentSection() {
       <Container>
         <div className="lg:flex lg:items-center lg:gap-16">
           <div className="lg:w-1/2">
-            <FadeIn>
-              <div className="mb-4 inline-block rounded-full bg-neutral-950 px-4 py-1.5">
-                <span className="text-sm font-medium uppercase tracking-wider text-white">100% Free</span>
-              </div>
-              <h2 className="font-display text-4xl font-semibold tracking-tight text-neutral-950">
-                Unlock Your AI Potential with Our Free Assessment
-              </h2>
-              <p className="mt-4 text-lg text-neutral-600">
-                In just 5 minutes, discover exactly how AI can transform your business. 
-                Get an instant, personalized roadmap worth AED 5,000 - completely free, no strings attached.
-              </p>
-              <ul className="mt-8 space-y-3">
-                <li className="flex items-center">
-                  <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-950 text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                  </div>
-                  <span className="ml-3 text-neutral-700">Identify 3+ high-ROI AI opportunities for your business</span>
-                </li>
-                <li className="flex items-center">
-                  <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-950 text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                  </div>
-                  <span className="ml-3 text-neutral-700">Receive a step-by-step implementation plan with timelines</span>
-                </li>
-                <li className="flex items-center">
-                  <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-neutral-950 text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                  </div>
-                  <span className="ml-3 text-neutral-700">Access UAE-specific AI solutions tailored to your industry</span>
-                </li>
-              </ul>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link href="/assessment">
-                <PulsatingButton>Start Free Assessment Now</PulsatingButton>
-                  {/* <Button>Start Free Assessment Now</Button> */}
-                </Link>
-                <Link href="/assessment/solutions">
-                  <Button invert>Explore AI Solutions</Button>
-                </Link>
-              </div>
-              <p className="mt-4 text-sm text-neutral-600">
-                <span className="italic">No credit card or commitment required. Over 500+ businesses assessed.</span>
-              </p>
-            </FadeIn>
+            <AiAssessmentClient />
           </div>
           <div className="mt-10 lg:mt-0 lg:w-1/2">
-            <FadeIn>
-       
-              <div className="rounded-3xl bg-white shadow-lg p-6 lg:p-8">
-                <div className="space-y-6">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
-                    
-                      <span className="text-lg font-semibold">1</span>
-                    
-
-                
-                    </div>
-                    <div className="ml-4">
-                      <h3 className="text-lg font-semibold text-neutral-950">
-                        5-Minute Questionnaire
-                      </h3>
-                      <p className="text-neutral-600">
-                        Quick questions about your business needs and challenges
-                      </p>
-                  
-                    </div>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
-                      <span className="text-lg font-semibold">2</span>
-                    </div>
-                    <div className="ml-4">
-                      <h3 className="text-lg font-semibold text-neutral-950">
-                        Instant AI Analysis
-                      </h3>
-                      <p className="text-neutral-600">
-                        Our AI engine immediately processes your data
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
-                      <span className="text-lg font-semibold">3</span>
-                    </div>
-                    <div className="ml-4">
-                      <h3 className="text-lg font-semibold text-neutral-950">
-                        Personalized AI Roadmap
-                      </h3>
-                      <p className="text-neutral-600">
-                        Get tailored AI recommendations with ROI estimates
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </FadeIn>
+            <AssessmentStepsClient />
           </div>
         </div>
       </Container>
