@@ -21,6 +21,8 @@ import logoPhobiaLight from '@/images/clients/phobia/logo-light.svg'
 import logoUnseal from '@/images/clients/unseal/logo-light.svg'
 import imageLaptop from '@/images/laptop.jpg'
 import { type CaseStudy, type MDXEntry, loadCaseStudies } from '@/lib/mdx'
+import { PulsatingButton } from "@/components/magicui/pulsating-button";
+import { AnimatedList } from "@/components/magicui/animated-list";
 
 const clients = [
   ['Technology Innovation Institute', logoPhobiaLight],
@@ -255,7 +257,8 @@ function AiAssessmentSection() {
               </ul>
               <div className="mt-10 flex flex-wrap gap-4">
                 <Link href="/assessment">
-                  <Button>Start Free Assessment Now</Button>
+                <PulsatingButton>Start Free Assessment Now</PulsatingButton>
+                  {/* <Button>Start Free Assessment Now</Button> */}
                 </Link>
                 <Link href="/assessment/solutions">
                   <Button invert>Explore AI Solutions</Button>
@@ -268,11 +271,16 @@ function AiAssessmentSection() {
           </div>
           <div className="mt-10 lg:mt-0 lg:w-1/2">
             <FadeIn>
+       
               <div className="rounded-3xl bg-white shadow-lg p-6 lg:p-8">
                 <div className="space-y-6">
                   <div className="flex items-center">
                     <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
+                    
                       <span className="text-lg font-semibold">1</span>
+                    
+
+                
                     </div>
                     <div className="ml-4">
                       <h3 className="text-lg font-semibold text-neutral-950">
@@ -281,6 +289,7 @@ function AiAssessmentSection() {
                       <p className="text-neutral-600">
                         Quick questions about your business needs and challenges
                       </p>
+                  
                     </div>
                   </div>
                   <div className="flex items-center">
@@ -312,7 +321,9 @@ function AiAssessmentSection() {
                   <div className="flex items-center">
                     <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
                       <span className="text-lg font-semibold">4</span>
+                      
                     </div>
+                   
                     <div className="ml-4">
                       <h3 className="text-lg font-semibold text-neutral-950">
                         Implementation Guide
@@ -350,7 +361,8 @@ export default function Home() {
           </p> */}
           <div className="mt-8 flex gap-4">
             <Link href="/assessment">
-              <Button>FREE AI Business Assessment</Button>
+              <PulsatingButton>FREE AI Business Assessment</PulsatingButton>
+              {/* <Button>FREE AI Business Assessment</Button> */}
             </Link>
             {/* <Link href="/contact">
               <Button invert>Contact Us</Button>
