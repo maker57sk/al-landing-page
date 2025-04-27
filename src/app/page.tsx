@@ -23,6 +23,11 @@ import imageLaptop from '@/images/laptop.jpg'
 import { type CaseStudy, type MDXEntry, loadCaseStudies } from '@/lib/mdx'
 import { PulsatingButton } from "@/components/magicui/pulsating-button";
 import { AnimatedList } from "@/components/magicui/animated-list";
+import { ShineBorder } from "../components/magicui/shine-border";
+import { AuroraText } from "@/components/magicui/aurora-text";
+import { AnimatedGradientText } from "@/components/magicui/animated-gradient-text";
+
+
 
 const clients = [
   ['Technology Innovation Institute', logoPhobiaLight],
@@ -82,8 +87,10 @@ function CaseStudies({
         className="mt-24 sm:mt-32 lg:mt-40"
       >
         <p>
-        Discover how AIML UAE can help your organization 
-        harness the power of artificial intelligence.
+        Discover how we can help your organization 
+        harness the power of AI.Using cutting-edge tools 
+        and platforms that <AuroraText>empower businesses</AuroraText>. 
+        We're building the foundation for AI revolution.
         </p>
       </SectionIntro>
       <Container className="mt-16">
@@ -123,15 +130,15 @@ function CaseStudies({
 function Services() {
   return (
     <>
-      <SectionIntro
+      {/* <SectionIntro
         // eyebrow="Services"
-        title="Shaping the future of AI from UAE to the world."
+        title={<>Shaping the <AuroraText>future of AI</AuroraText> from UAE to the world.</>}
         className="mt-24 sm:mt-32 lg:mt-40"
       >
         <p>
           We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
         </p>
-      </SectionIntro>
+      </SectionIntro> */}
       <Container className="mt-16">
         <div className="mb-16">
           <h2 className="font-display text-3xl font-medium tracking-tight text-neutral-950 mb-8">
@@ -178,7 +185,8 @@ function Services() {
               <div className="mt-2">
                 <Link href="/assessment">
                   <span className="text-sm font-semibold text-neutral-950 transition hover:text-neutral-700">
-                    Get Your Free Assessment →
+                  <AnimatedGradientText>Get Your Free Assessment →
+                  </AnimatedGradientText>
                   </span>
                 </Link>
               </div>
@@ -195,7 +203,8 @@ function Services() {
               <div className="mt-2">
                 <Link href="/assessment/solutions">
                   <span className="text-sm font-semibold text-neutral-950 transition hover:text-neutral-700">
-                    Browse Solutions →
+                  <AnimatedGradientText>Browse Solutions →
+                  </AnimatedGradientText>
                   </span>
                 </Link>
               </div>
@@ -272,7 +281,9 @@ function AiAssessmentSection() {
           <div className="mt-10 lg:mt-0 lg:w-1/2">
             <FadeIn>
        
-              <div className="rounded-3xl bg-white shadow-lg p-6 lg:p-8">
+              <div className="rounded-3xl bg-white shadow-lg p-6 lg:p-8 relative h-[500px] w-full overflow-hidden">
+              <ShineBorder/>
+
                 <div className="space-y-6">
                   <div className="flex items-center">
                     <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-neutral-950 text-white">
@@ -354,7 +365,7 @@ export default function Home() {
       <Container className="mt-24 sm:mt-32 md:mt-56">
         <div className="max-w-3xl">
           <h1 className="font-display text-5xl font-medium tracking-tight text-neutral-950 [text-wrap:balance] sm:text-7xl">
-          Shaping the future of AI from UAE to the world.
+          Shaping the <AuroraText>future of AI</AuroraText> from UAE to the world.
           </h1>
           {/* <p className="mt-6 text-xl text-neutral-600">
           We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
