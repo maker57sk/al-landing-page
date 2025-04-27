@@ -35,6 +35,7 @@ export default function AssessmentResults() {
   const [activeTab, setActiveTab] = useState('recommendations')
   const [activeRecommendation, setActiveRecommendation] = useState(0)
   const [assessmentData, setAssessmentData] = useState<any>(null)
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([])
 
   useEffect(() => {
     async function fetchAssessmentData() {
@@ -61,7 +62,7 @@ export default function AssessmentResults() {
               // If we have recommendations, use them instead of the mock data
               if (data.recommendations && data.recommendations.length > 0) {
                 // Override the mock recommendations with the ones from the API
-                recommendations.splice(0, recommendations.length, ...data.recommendations)
+                setRecommendations(data.recommendations)
               }
               
               setTimeout(() => {
@@ -120,63 +121,6 @@ export default function AssessmentResults() {
     
     fetchAssessmentData()
   }, [])
-
-  const recommendations: Recommendation[] = [
-    {
-      title: "Customer Service AI Assistant",
-      complexity: "Medium",
-      impact: "High",
-      timeline: "3-6 Months",
-      description: "Implement an AI-powered customer service assistant to handle routine inquiries, provide immediate responses, and escalate complex issues to human agents.",
-      benefits: [
-        "Reduce customer service response time by up to 80%",
-        "Handle 60-70% of routine inquiries automatically",
-        "24/7 availability for customer support",
-        "Free up human agents for complex customer needs"
-      ],
-      considerations: [
-        "Integration with existing customer service platforms",
-        "Training on company-specific knowledge and policies",
-        "Multi-language support for regional operations"
-      ]
-    },
-    {
-      title: "Predictive Analytics for Inventory Management",
-      complexity: "High",
-      impact: "High",
-      timeline: "6-9 Months",
-      description: "Implement AI-driven predictive analytics to optimize inventory levels, reduce stockouts, and minimize overstock situations based on historical data, seasonal trends, and external factors.",
-      benefits: [
-        "Reduce inventory costs by 15-25%",
-        "Decrease stockouts by up to 80%",
-        "Improve fulfillment rates by 10-15%",
-        "Optimize working capital allocation"
-      ],
-      considerations: [
-        "Data quality and availability assessment",
-        "Integration with ERP and supply chain systems",
-        "Model training and ongoing optimization"
-      ]
-    },
-    {
-      title: "Document Processing Automation",
-      complexity: "Medium",
-      impact: "Medium",
-      timeline: "2-4 Months",
-      description: "Implement AI-powered document processing to automate data extraction, classification, and routing of business documents like invoices, contracts, and forms.",
-      benefits: [
-        "Reduce manual data entry by 80-90%",
-        "Process documents 10x faster",
-        "Improve data accuracy to over 95%",
-        "Accelerate business processes dependent on document processing"
-      ],
-      considerations: [
-        "Document types and format standardization",
-        "Integration with document management systems",
-        "Training for different document layouts and languages"
-      ]
-    }
-  ]
 
   const roadmapPhases: RoadmapPhase[] = [
     {

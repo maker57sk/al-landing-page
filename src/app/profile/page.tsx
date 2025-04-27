@@ -148,7 +148,7 @@ function ProfileContent() {
                         }`}
                       >
                         <div className="font-medium text-stone-900 mb-2 tracking-tight">AI Assessment Tool</div>
-                        <div className="text-sm text-stone-600 leading-relaxed">Complete your organization's assessment to receive implementation recommendations.</div>
+                        <div className="text-sm text-stone-600 leading-relaxed">Complete your organization&apos;s assessment to receive implementation recommendations.</div>
                         <div className="mt-3">
                           <Link 
                             href="/assessment" 

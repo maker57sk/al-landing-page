@@ -191,7 +191,7 @@ export default function ChatAssessment() {
         options: questions[0].options
       }
     ])
-  }, [])
+  }, [questions])
 
   // Add a ref for the messages container
   const messagesContainerRef = useRef<HTMLDivElement>(null)
