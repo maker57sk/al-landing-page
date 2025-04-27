@@ -156,8 +156,8 @@ function ProfileContent() {
                             onClick={() => setShowNotification(false)}
                           >
                             Access assessment
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1 transform group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="ml-1 transform group-hover:translate-x-0.5 transition-transform">
+                              <path d="M14 5L21 12M21 12L14 19M21 12H3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
                           </Link>
                         </div>
@@ -210,9 +210,9 @@ function ProfileContent() {
                           <div className="shrink-0 mr-5">
                             <div className="h-14 w-14 bg-white flex items-center justify-center border border-stone-200 group-hover:border-[#e2d5f8] transition-colors">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-stone-700 group-hover:text-[#b392f0] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1}>
-                                <path d="M21.8,18v1a2.00575,2.00575,0,0,1-2,2H4a2.00575,2.00575,0,0,1-2-2V4.2a2.00575,2.00575,0,0,1,2-2H9.51563a2.00593,2.00593,0,0,1,1.73437,1l1.5,2A2.00593,2.00593,0,0,0,14.48438,6.2H20a2.00575,2.00575,0,0,1,2,2v1" />
-                                <polyline points="9.5 15 12 12.5 14.5 15" />
-                                <line x1="12" y1="12.5" x2="12" y2="19" />
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 8v4" />
+                                <path d="M12 16h.01" />
                               </svg>
                             </div>
                           </div>
