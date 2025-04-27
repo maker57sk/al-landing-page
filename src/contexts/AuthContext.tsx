@@ -18,7 +18,6 @@ type AuthContextType = {
   isLoading: boolean
   signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>
   signInWithGoogle: () => Promise<void>
-  signInWithMicrosoft: () => Promise<void>
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>
   resetPassword: (email: string) => Promise<{ error: string | null }>
   updatePassword: (password: string) => Promise<{ error: string | null }>
@@ -162,21 +161,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Sign in with Microsoft
-  const signInWithMicrosoft = async () => {
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'azure',
-        options: {
-          redirectTo: `${getBaseUrl()}/auth/callback`,
-        },
-      })
-      if (error) throw error
-    } catch (error) {
-      console.error('Error signing in with Microsoft:', error)
-    }
-  }
-
   // Sign out
   const signOut = async () => {
     try {
@@ -192,7 +176,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading,
     signInWithEmail,
     signInWithGoogle,
-    signInWithMicrosoft,
     signUp,
     resetPassword,
     updatePassword,

@@ -8,7 +8,7 @@ import { FadeIn } from '@/components/FadeIn'
 import { useAuth } from '@/contexts/AuthContext'
 
 export default function SignupPage() {
-  const { signUp, signInWithGoogle, signInWithMicrosoft, isLoading } = useAuth()
+  const { signUp, signInWithGoogle, isLoading } = useAuth()
   const [authLoading, setAuthLoading] = useState(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -60,12 +60,6 @@ export default function SignupPage() {
   const handleGoogleSignup = async () => {
     setAuthLoading(true)
     await signInWithGoogle()
-    // Note: The actual redirect happens in the callback page
-  }
-
-  const handleMicrosoftSignup = async () => {
-    setAuthLoading(true)
-    await signInWithMicrosoft()
     // Note: The actual redirect happens in the callback page
   }
 
@@ -231,32 +225,6 @@ export default function SignupPage() {
                   />
                 </svg>
                 <span>Continue with Google</span>
-              </button>
-
-              <button
-                onClick={handleMicrosoftSignup}
-                disabled={authLoading || isLoading}
-                className="flex w-full items-center justify-center gap-3 rounded-md bg-white px-3 py-2 text-sm font-semibold text-neutral-900 shadow-sm ring-1 ring-inset ring-neutral-300 hover:bg-neutral-50 disabled:opacity-70"
-              >
-                <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24">
-                  <path
-                    d="M11.4008 2H2.4V11H11.4008V2Z"
-                    fill="#F25022"
-                  />
-                  <path
-                    d="M11.4008 13H2.4V22H11.4008V13Z"
-                    fill="#00A4EF"
-                  />
-                  <path
-                    d="M21.4004 2H12.4004V11H21.4004V2Z"
-                    fill="#7FBA00"
-                  />
-                  <path
-                    d="M21.4004 13H12.4004V22H21.4004V13Z"
-                    fill="#FFB900"
-                  />
-                </svg>
-                <span>Continue with Microsoft</span>
               </button>
             </div>
 
