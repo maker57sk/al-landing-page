@@ -124,7 +124,7 @@ function CaseStudies({
 function Services() {
   return (
     <>
-      <SectionIntro
+      {/* <SectionIntro
         // eyebrow="Services"
         title="Shaping the future of AI from UAE to the world."
         className="mt-24 sm:mt-32 lg:mt-40"
@@ -132,7 +132,7 @@ function Services() {
         <p>
           We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
         </p>
-      </SectionIntro>
+      </SectionIntro> */}
       <Container className="mt-16">
         <div className="mb-16">
           <h2 className="font-display text-3xl font-medium tracking-tight text-neutral-950 mb-8">
@@ -340,8 +340,12 @@ export default function Home() {
       <Container className="mt-24 sm:mt-32 md:mt-56">
         <div className="max-w-3xl">
           <h1 className="font-display text-5xl font-medium tracking-tight text-neutral-950 [text-wrap:balance] sm:text-7xl">
-          Shaping the future of AI from UAE to the world.
-          </h1>
+          Shaping the <AuroraText>future of AI</AuroraText> </h1> 
+          <h3 className="font-display text-3xl font-small
+          tracking-tight text-neutral-950 [text-wrap:balance] 
+          sm:text-3xl">from UAE to the world.</h3>
+        
+       
           {/* <p className="mt-6 text-xl text-neutral-600">
           We&apos;re building the foundation for AI revolution, creating tools and platforms that empower businesses to harness the power of artificial intelligence.
           </p> */}
