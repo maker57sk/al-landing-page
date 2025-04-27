@@ -1,21 +1,34 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/Button'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
 import { PageIntro } from '@/components/PageIntro'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
-import AssessmentForm from '@/app/assessment/start/AssessmentForm'
+import { DevBypassAuth } from '@/components/DevBypassAuth'
+import { isDevelopment } from '@/utils/environment'
+import ChatAssessment from '@/app/assessment/start/ChatAssessment'
 
 export default function AssessmentStart() {
+  // Using state to avoid hydration mismatch
+  const [isDevEnvironment, setIsDevEnvironment] = useState(false)
+  
+  // Set environment after component mounts
+  useEffect(() => {
+    setIsDevEnvironment(isDevelopment())
+  }, [])
+  
+  // Choose the appropriate auth wrapper based on environment
+  const AuthWrapper = isDevEnvironment ? DevBypassAuth : ProtectedRoute
+  
   return (
-    <ProtectedRoute>
+    <AuthWrapper>
       <>
         <PageIntro eyebrow="Free 5-Minute Assessment" title="Unlock Your Business's AI Potential">
           <p>
-            Answer a few quick questions about your business to receive your
-            personalized AI opportunity report and implementation roadmap.
-            This assessment is completely free and takes just 5 minutes to complete.
+            Chat with our AI assistant to discover how artificial intelligence can transform your business.
+            This interactive assessment is completely free and takes just 5 minutes to complete.
           </p>
           <div className="mt-4 flex items-center justify-center space-x-4">
             <div className="flex items-center">
@@ -39,12 +52,12 @@ export default function AssessmentStart() {
           </div>
         </PageIntro>
 
-        <Container className="mt-16 md:mt-24">
+        <Container className="mt-16 md:mt-24 pb-16">
           <FadeIn>
-            <AssessmentForm />
+            <ChatAssessment />
           </FadeIn>
         </Container>
       </>
-    </ProtectedRoute>
+    </AuthWrapper>
   )
 } 

@@ -3,10 +3,10 @@ import Link from 'next/link'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
 import { Logo } from '@/components/Logo'
-import { socialMediaProfiles } from '@/components/SocialMedia'
+// import { socialMediaProfiles } from '@/components/SocialMedia'
 import { NavLinks } from '@/components/NavLinks'
 import { Offices } from '@/components/Offices'
-import { SocialMedia } from '@/components/SocialMedia'
+// import { SocialMedia } from '@/components/SocialMedia'
 
 const navigation = [
   // {
@@ -34,10 +34,10 @@ const navigation = [
       { title: 'Contact us', href: '/contact' },
     ],
   },
-  {
-    title: 'Connect',
-    links: socialMediaProfiles,
-  },
+  // {
+  //   title: 'Connect',
+  //   links: socialMediaProfiles,
+  // },
 ]
 
 function Navigation() {
@@ -49,7 +49,7 @@ function Navigation() {
             <div className="font-display text-sm font-semibold tracking-wider text-neutral-950">
               {section.title}
             </div>
-            <ul role="list" className="mt-4 text-sm text-neutral-700">
+            {/* <ul role="list" className="mt-4 text-sm text-neutral-700">
               {section.links.map((link, linkIndex) => (
                 <li key={linkIndex} className="mt-4">
                   <Link
@@ -60,7 +60,7 @@ function Navigation() {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </ul> */}
           </li>
         ))}
       </ul>
@@ -133,7 +133,7 @@ export function Footer() {
           </h3>
           <Offices className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2" />
           <div className="mt-8 flex gap-x-8">
-            <SocialMedia className="mt-6" />
+            {/* <SocialMedia className="mt-6" /> */}
           </div>
         </div>
       </div>
