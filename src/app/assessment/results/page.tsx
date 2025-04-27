@@ -42,7 +42,42 @@ export default function AssessmentResults() {
         // Get sessionId from sessionStorage
         const sessionId = sessionStorage.getItem('assessmentSessionId')
         
-        if (sessionId && isSupabaseConfigured()) {
+        if (!sessionId) {
+          console.log('No session ID found, using mock data')
+          setLoading(false)
+          return
+        }
+        
+        // First try to fetch from our API endpoint
+        try {
+          const response = await fetch(`/api/assessment/results?sessionId=${sessionId}`)
+          
+          if (response.ok) {
+            const data = await response.json()
+            if (data.success && data.assessment) {
+              setAssessmentData(data.assessment)
+              console.log('Assessment data retrieved from API:', data)
+              
+              // If we have recommendations, use them instead of the mock data
+              if (data.recommendations && data.recommendations.length > 0) {
+                // Override the mock recommendations with the ones from the API
+                recommendations.splice(0, recommendations.length, ...data.recommendations)
+              }
+              
+              setTimeout(() => {
+                setLoading(false)
+              }, 1000) // Shorter delay since we have real data
+              return
+            }
+          } else {
+            console.warn('API request failed:', await response.text())
+          }
+        } catch (apiError) {
+          console.error('Error fetching from API:', apiError)
+        }
+        
+        // Fallback to direct Supabase query if API fails
+        if (isSupabaseConfigured()) {
           // Fetch assessment data from Supabase
           const { data, error } = await supabase
             .from('assessments')
@@ -51,13 +86,25 @@ export default function AssessmentResults() {
             .single()
             
           if (error) {
-            console.error('Error fetching assessment data:', error)
+            console.error('Error fetching assessment data from Supabase:', error)
           } else if (data) {
-            setAssessmentData(data)
-            console.log('Assessment data retrieved:', data)
+            setAssessmentData({
+              id: data.id,
+              sessionId: data.session_id,
+              companyName: data.company_name,
+              industry: data.industry,
+              companySize: data.company_size,
+              region: data.region,
+              dataAvailability: data.data_availability,
+              techInfrastructure: data.tech_infrastructure,
+              aiExperience: data.ai_experience,
+              primaryGoals: data.primary_goals,
+              businessChallenges: data.business_challenges
+            })
+            console.log('Assessment data retrieved directly from Supabase:', data)
           }
         } else {
-          console.log('No session ID found or Supabase not configured, using mock data')
+          console.log('Supabase not configured, using mock data')
         }
         
         // Always set loading to false, even if we couldn't fetch data

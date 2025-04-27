@@ -6,6 +6,20 @@ export async function POST(request: NextRequest) {
     // Parse the request body
     const formData = await request.json()
     
+    // Validate required fields
+    const requiredFields = ['company-name', 'industry', 'company-size', 'region'];
+    const missingFields = requiredFields.filter(field => !formData[field]);
+    
+    if (missingFields.length > 0) {
+      return NextResponse.json(
+        { 
+          success: false, 
+          message: `Missing required fields: ${missingFields.join(', ')}` 
+        },
+        { status: 400 }
+      )
+    }
+    
     // Enhanced logging
     console.log('Assessment form data:', JSON.stringify(formData, null, 2))
     console.log('Supabase configured:', isSupabaseConfigured())
@@ -31,7 +45,9 @@ export async function POST(request: NextRequest) {
           ai_experience: formData['ai-experience'],
           primary_goals: formData['primary-goals'],
           business_challenges: formData['business-challenges'],
-          form_data: formData // Store the complete form data as JSON
+          form_data: formData, // Store the complete form data as JSON
+          submitted_at: new Date().toISOString(),
+          processed: false
         }
         
         console.log('Assessment data to insert:', JSON.stringify(assessmentData, null, 2))
@@ -45,6 +61,15 @@ export async function POST(request: NextRequest) {
         if (error) {
           console.error('Error storing assessment in Supabase:', error)
           console.error('Error details:', JSON.stringify(error, null, 2))
+          
+          // If it's a database constraint error, provide a more specific message
+          if (error.code === '23505') { // Unique violation
+            return NextResponse.json(
+              { success: false, message: 'A duplicate session ID was generated. Please try again.' },
+              { status: 409 }
+            )
+          }
+          
           // Continue execution - we'll still return results even if storage failed
         } else {
           console.log('Successfully inserted data into Supabase:', data)
@@ -63,12 +88,16 @@ export async function POST(request: NextRequest) {
       success: true,
       message: 'Assessment data received successfully',
       sessionId: sessionId,
-      // In a real implementation, this might include recommendations or a redirect to fetch results
+      // Include a timestamp in the response
+      timestamp: new Date().toISOString()
     })
   } catch (error) {
     console.error('Error processing assessment:', error)
+    
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    
     return NextResponse.json(
-      { success: false, message: 'Failed to process assessment data' },
+      { success: false, message: `Failed to process assessment data: ${errorMessage}` },
       { status: 500 }
     )
   }

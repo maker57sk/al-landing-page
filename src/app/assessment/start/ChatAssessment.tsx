@@ -342,24 +342,51 @@ export default function ChatAssessment() {
     setIsSubmitting(true)
     
     try {
+      // Basic validation check before submission
+      const requiredFields = ['company-name', 'industry', 'company-size', 'region'];
+      const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
+      
+      if (missingFields.length > 0) {
+        throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+      }
+      
+      // Log the data being sent to the API
+      console.log('Submitting assessment data:', formData);
+      
       const response = await fetch('/api/assessment', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          submitted_at: new Date().toISOString(), // Add timestamp
+        }),
       })
 
       if (!response.ok) {
-        throw new Error('Failed to submit assessment')
+        // Get more detailed error information from the server
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Server error when submitting assessment');
       }
 
       const data = await response.json()
       
-      // Store the session ID in sessionStorage
+      if (!data.sessionId) {
+        throw new Error('No session ID returned from server');
+      }
+      
+      // Store the session ID in sessionStorage for retrieval on results page
       sessionStorage.setItem('assessmentSessionId', data.sessionId)
       
-      // Wait a moment to show the completion message before redirecting
+      // Add final success message before redirecting
+      addMessage({
+        id: `success-${Date.now()}`,
+        role: 'assistant',
+        content: "✅ Your assessment has been successfully submitted! Redirecting you to your personalized AI opportunities report..."
+      });
+      
+      // Wait a moment to show the completion and success messages before redirecting
       setTimeout(() => {
         router.push('/assessment/results')
       }, 2000)
@@ -367,10 +394,11 @@ export default function ChatAssessment() {
     } catch (err) {
       console.error('Error submitting assessment:', err)
       
+      // Show a more helpful error message to the user
       addMessage({
         id: `error-${Date.now()}`,
         role: 'assistant',
-        content: "I'm sorry, there was an error submitting your assessment. Please try again.",
+        content: `I'm sorry, there was an error submitting your assessment: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`,
         options: [{ label: "Try Again", value: "retry" }]
       })
       
