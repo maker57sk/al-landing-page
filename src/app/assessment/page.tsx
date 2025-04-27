@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { AuthCard } from '@/components/AuthCard'
 
 export default function AssessmentLanding() {
   const { user, isLoading } = useAuth()
@@ -76,35 +77,14 @@ export default function AssessmentLanding() {
                     </div>
 
                     <h2 className="text-3xl font-bold text-neutral-900 mb-4">Sign In Required</h2>
-                    <p className="text-neutral-600 mb-10 max-w-lg mx-auto">
+                    <p className="text-neutral-600 mb-8 max-w-lg mx-auto">
                       To access the AI Assessment and receive your personalized report, please sign in or create a free account.
                     </p>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-                      <div className="bg-neutral-50 p-8 rounded-xl border border-neutral-200 shadow-sm hover:shadow-md transition-shadow duration-300">
-                        <div className="mb-6">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10 text-neutral-900 mx-auto mb-3">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                          </svg>
-                        </div>
-                        <h3 className="text-xl font-semibold mb-3">Already have an account?</h3>
-                        <p className="text-neutral-600 mb-6">Sign in to continue to the assessment</p>
-                        <Link href="/auth/login?next=/assessment/start" className="w-full block">
-                          <Button className="w-full">Sign In</Button>
-                        </Link>
-                      </div>
-                      
-                      <div className="bg-neutral-50 p-8 rounded-xl border border-neutral-200 shadow-sm hover:shadow-md transition-shadow duration-300">
-                        <div className="mb-6">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10 text-neutral-900 mx-auto mb-3">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
-                          </svg>
-                        </div>
-                        <h3 className="text-xl font-semibold mb-3">New user?</h3>
-                        <p className="text-neutral-600 mb-6">Create a free account to take the assessment</p>
-                        <Link href="/auth/signup?next=/assessment/start" className="w-full block">
-                          <Button className="w-full">Create Account</Button>
-                        </Link>
+                    {/* Enhanced Authentication Card */}
+                    <div className="mb-8">
+                      <div className="w-full max-w-lg mx-auto">
+                        <AuthCard redirectPath="/assessment/start" />
                       </div>
                     </div>
                     
