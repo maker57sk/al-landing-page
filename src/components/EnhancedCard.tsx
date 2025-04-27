@@ -52,6 +52,26 @@ export function EnhancedCard({
   const [particles, setParticles] = useState<Particle[]>([]);
   const lastParticleTime = useRef(0);
   
+  // Create a new particle
+  const createParticle = useCallback((x: number, y: number) => {
+    const color = particleColors[Math.floor(Math.random() * particleColors.length)];
+    const size = particleSize * (0.5 + Math.random() * 0.5);
+    const lifespan = 800 + Math.random() * 600; // Random lifespan between 0.8-1.4s
+    
+    setParticles(prevParticles => [
+      ...prevParticles,
+      {
+        id: Date.now() + Math.random(),
+        x,
+        y,
+        size,
+        color,
+        opacity: 0.7,
+        lifespan
+      }
+    ]);
+  }, [particleColors, particleSize]);
+  
   // Handle mouse movement
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement> | MouseEvent) => {
@@ -70,28 +90,8 @@ export function EnhancedCard({
         }
       }
     },
-    [mouseX, mouseY]
+    [mouseX, mouseY, createParticle]
   );
-  
-  // Create a new particle
-  const createParticle = (x: number, y: number) => {
-    const color = particleColors[Math.floor(Math.random() * particleColors.length)];
-    const size = particleSize * (0.5 + Math.random() * 0.5);
-    const lifespan = 800 + Math.random() * 600; // Random lifespan between 0.8-1.4s
-    
-    setParticles(prevParticles => [
-      ...prevParticles,
-      {
-        id: Date.now() + Math.random(),
-        x,
-        y,
-        size,
-        color,
-        opacity: 0.7,
-        lifespan
-      }
-    ]);
-  };
   
   // Update particles (reduce opacity over time and remove dead particles)
   useEffect(() => {

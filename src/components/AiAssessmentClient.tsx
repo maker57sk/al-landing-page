@@ -85,7 +85,7 @@ export function AiAssessmentClient() {
               </div>
               <div className="ml-4">
                 <h3 className="text-base font-semibold text-neutral-900">UAE-specific AI solutions</h3>
-                <p className="text-neutral-600">Access AI solutions and partners that are tailored to UAE's market and regulatory environment</p>
+                <p className="text-neutral-600">Access AI solutions and partners that are tailored to UAE&apos;s market and regulatory environment</p>
               </div>
             </motion.div>
           </div>

@@ -49,7 +49,7 @@ export function ContactSectionClient() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                Ready to transform your business with AI? We'd love to hear from you.
+                Ready to transform your business with AI? We&apos;d love to hear from you.
               </motion.p>
               
               <div className="mt-10 space-y-6">
