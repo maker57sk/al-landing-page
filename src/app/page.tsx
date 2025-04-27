@@ -23,6 +23,7 @@ import imageLaptop from '@/images/laptop.jpg'
 import { type CaseStudy, type MDXEntry, loadCaseStudies } from '@/lib/mdx'
 import { PulsatingButton } from "@/components/magicui/pulsating-button";
 import { AnimatedList } from "@/components/magicui/animated-list";
+import { AuroraText } from '@/components/magicui/aurora-text'
 
 const clients = [
   ['Technology Innovation Institute', logoPhobiaLight],
@@ -178,7 +179,7 @@ function Services() {
               <div className="mt-2">
                 <Link href="/assessment">
                   <span className="text-sm font-semibold text-neutral-950 transition hover:text-neutral-700">
-                    Get Your Free Assessment →
+                    <AuroraText>Get Your Free Assessment →</AuroraText>
                   </span>
                 </Link>
               </div>
@@ -195,7 +196,7 @@ function Services() {
               <div className="mt-2">
                 <Link href="/assessment/solutions">
                   <span className="text-sm font-semibold text-neutral-950 transition hover:text-neutral-700">
-                    Browse Solutions →
+                    <AuroraText>Browse Solutions →</AuroraText>
                   </span>
                 </Link>
               </div>
