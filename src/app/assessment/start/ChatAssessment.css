@@ -1,3 +1,25 @@
+:root {
+  --button-text: #333;
+  --hint-text: #555;
+  --button-bg: white;
+  --button-border: rgba(0, 0, 0, 0.15);
+  --button-hover-text: #000;
+  --button-hover-bg: #f8f9ff;
+  --button-hover-border: rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --button-text: #ffffff;
+    --hint-text: #a0a0a0;
+    --button-bg: #1a2640;
+    --button-border: #2a3450;
+    --button-hover-text: #ffffff;
+    --button-hover-bg: #2a3450;
+    --button-hover-border: #3a4460;
+  }
+}
+
 .chat-container {
   height: 550px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -76,18 +98,23 @@
 
 .option-button {
   transition: all 0.2s ease;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: var(--button-bg, white);
+  border: 1px solid var(--button-border, rgba(0, 0, 0, 0.15));
   border-radius: 999px;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   cursor: pointer;
+  color: var(--button-text, #333);
+  font-weight: 500;
+  display: inline-block;
 }
 
 .option-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: rgba(0, 0, 0, 0.3);
+  border-color: var(--button-hover-border, rgba(0, 0, 0, 0.3));
+  color: var(--button-hover-text, #000);
+  background: var(--button-hover-bg, #f8f9ff);
 }
 
 .option-button:active {
@@ -98,6 +125,7 @@
   font-size: 0.7rem;
   opacity: 0.7;
   margin-top: 2px;
+  color: var(--hint-text, #555);
 }
 
 .input-area {
@@ -409,10 +437,16 @@
   .option-button {
     background-color: #1a2640;
     border-color: #2a3450;
+    color: #ffffff;
   }
   
   .option-button:hover {
     background-color: #2a3450;
     border-color: #3a4460;
+    color: #ffffff;
+  }
+  
+  .option-hint {
+    color: #a0a0a0;
   }
 } 

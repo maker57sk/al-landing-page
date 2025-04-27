@@ -35,7 +35,62 @@ export default function AssessmentResults() {
   const [activeTab, setActiveTab] = useState('recommendations')
   const [activeRecommendation, setActiveRecommendation] = useState(0)
   const [assessmentData, setAssessmentData] = useState<any>(null)
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([])
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([
+    {
+      title: "Customer Service AI Assistant",
+      complexity: "Medium",
+      impact: "High",
+      timeline: "3-6 Months",
+      description: "Implement an AI-powered customer service assistant to handle routine inquiries, provide immediate responses, and escalate complex issues to human agents.",
+      benefits: [
+        "Reduce customer service response time by up to 80%",
+        "Handle 60-70% of routine inquiries automatically",
+        "24/7 availability for customer support",
+        "Free up human agents for complex customer needs"
+      ],
+      considerations: [
+        "Integration with existing customer service platforms",
+        "Training on company-specific knowledge and policies",
+        "Multi-language support for regional operations"
+      ]
+    },
+    {
+      title: "Predictive Analytics for Inventory Management",
+      complexity: "High",
+      impact: "High",
+      timeline: "6-9 Months",
+      description: "Implement AI-driven predictive analytics to optimize inventory levels, reduce stockouts, and minimize overstock situations based on historical data, seasonal trends, and external factors.",
+      benefits: [
+        "Reduce inventory costs by 15-25%",
+        "Decrease stockouts by up to 80%",
+        "Improve fulfillment rates by 10-15%",
+        "Optimize working capital allocation"
+      ],
+      considerations: [
+        "Data quality and availability assessment",
+        "Integration with ERP and supply chain systems",
+        "Model training and ongoing optimization"
+      ]
+    },
+    {
+      title: "Document Processing Automation",
+      complexity: "Medium",
+      impact: "Medium",
+      timeline: "2-4 Months",
+      description: "Implement AI-powered document processing to automate data extraction, classification, and routing of business documents like invoices, contracts, and forms.",
+      benefits: [
+        "Reduce manual data entry by 80-90%",
+        "Process documents 10x faster",
+        "Improve data accuracy to over 95%",
+        "Accelerate business processes dependent on document processing"
+      ],
+      considerations: [
+        "Document types and format standardization",
+        "Integration with document management systems",
+        "Training for different document layouts and languages"
+      ]
+    }
+  ])
 
   useEffect(() => {
     async function fetchAssessmentData() {
@@ -308,38 +363,52 @@ export default function AssessmentResults() {
                     {/* Recommendation Details */}
                     <div className="md:w-2/3 bg-white rounded-lg border border-neutral-200 shadow-md overflow-hidden">
                       <div className="bg-neutral-950 px-6 py-4">
-                        <h3 className="text-xl font-semibold text-white">{recommendations[activeRecommendation].title}</h3>
+                        <h3 className="text-xl font-semibold text-white">
+                          {recommendations.length > 0 && recommendations[activeRecommendation] 
+                            ? recommendations[activeRecommendation].title 
+                            : 'Loading recommendation...'}
+                        </h3>
                       </div>
                       <div className="p-6">
                         <div className="flex flex-wrap gap-3 mb-6">
-                          {renderImpactBadge(recommendations[activeRecommendation].impact)}
-                          {renderComplexityBadge(recommendations[activeRecommendation].complexity)}
-                          {renderTimelineBadge(recommendations[activeRecommendation].timeline)}
+                          {recommendations.length > 0 && recommendations[activeRecommendation] && (
+                            <>
+                              {renderImpactBadge(recommendations[activeRecommendation].impact)}
+                              {renderComplexityBadge(recommendations[activeRecommendation].complexity)}
+                              {renderTimelineBadge(recommendations[activeRecommendation].timeline)}
+                            </>
+                          )}
                         </div>
                         
                         <div className="space-y-4">
                           <div>
                             <h4 className="text-base font-semibold">Description</h4>
                             <p className="mt-1 text-sm text-neutral-600">
-                              {recommendations[activeRecommendation].description}
+                              {recommendations.length > 0 && recommendations[activeRecommendation]
+                                ? recommendations[activeRecommendation].description
+                                : 'Loading description...'}
                             </p>
                           </div>
                           
                           <div>
                             <h4 className="text-base font-semibold">Expected Benefits</h4>
                             <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
-                              {recommendations[activeRecommendation].benefits.map((benefit, index) => (
-                                <li key={index}>{benefit}</li>
-                              ))}
+                              {recommendations.length > 0 && recommendations[activeRecommendation]
+                                ? recommendations[activeRecommendation].benefits.map((benefit, index) => (
+                                    <li key={index}>{benefit}</li>
+                                  ))
+                                : <li>Loading benefits...</li>}
                             </ul>
                           </div>
                           
                           <div>
                             <h4 className="text-base font-semibold">Implementation Considerations</h4>
                             <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
-                              {recommendations[activeRecommendation].considerations.map((consideration, index) => (
-                                <li key={index}>{consideration}</li>
-                              ))}
+                              {recommendations.length > 0 && recommendations[activeRecommendation]
+                                ? recommendations[activeRecommendation].considerations.map((consideration, index) => (
+                                    <li key={index}>{consideration}</li>
+                                  ))
+                                : <li>Loading considerations...</li>}
                             </ul>
                           </div>
 

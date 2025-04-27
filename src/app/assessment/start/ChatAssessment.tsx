@@ -54,7 +54,7 @@ export default function ChatAssessment() {
   const questions = [
     {
       id: 'welcome',
-      content: "�� Hi there! I'm your **AI Assessment Assistant**. I'll help you discover how AI can transform your business in just **2 minutes**. You'll get a **personalized report** at the end.\n\n\n\n\n\n\nReady to start?",
+      content: "👋 Hi there! I'm your **AI Assessment Assistant**. I'll help you discover how AI can transform your business in just **2 minutes**. You'll get a **personalized report** at the end.\n\nReady to start?",
       options: [
         { label: "Yes, let's begin!", value: "start" },
         // { label: "Tell me more first", value: "more-info" }
@@ -183,6 +183,7 @@ export default function ChatAssessment() {
 
   // Initialize chat with welcome message
   useEffect(() => {
+    console.log('Initializing assessment chat...');
     setMessages([
       {
         id: 'welcome',
@@ -190,14 +191,16 @@ export default function ChatAssessment() {
         content: questions[0].content,
         options: questions[0].options
       }
-    ])
-  }, [questions])
+    ]);
+    console.log('Welcome message set');
+  }, [])
 
   // Add a ref for the messages container
   const messagesContainerRef = useRef<HTMLDivElement>(null)
 
   // Auto-scroll to the bottom when messages change
   useEffect(() => {
+    console.log('Messages updated, current count:', messages.length);
     if (messagesEndRef.current && messagesContainerRef.current) {
       // Scroll the messages container instead of the entire page
       messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight
@@ -212,71 +215,114 @@ export default function ChatAssessment() {
 
   // Handle form data updates and show typing indicators between messages
   const handleOptionSelect = async (value: string, questionId: string) => {
-    // Find the current question
-    const currentQuestionObj = questions.find(q => q.id === questionId)
+    // Prevent multiple clicks while processing
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     
-    // Handle special cases
-    if (questionId === 'welcome') {
-      if (value === 'more-info') {
-        addMessage({
-          id: 'more-info-response',
-          role: 'assistant',
-          content: "This assessment helps us understand your business needs and technical landscape. You'll answer 9 quick questions, and then we'll generate a personalized report showing how AI can benefit your specific situation. All your information is kept confidential. Ready to start now?",
-          options: [{ label: "Let's begin!", value: "start" }]
-        })
-        return
+    try {
+      // Find the current question
+      const currentQuestionObj = questions.find(q => q.id === questionId)
+      
+      // Handle special cases
+      if (questionId === 'welcome') {
+        if (value === 'more-info') {
+          addMessage({
+            id: 'more-info-response',
+            role: 'assistant',
+            content: "This assessment helps us understand your business needs and technical landscape. You'll answer 9 quick questions, and then we'll generate a personalized report showing how AI can benefit your specific situation. All your information is kept confidential. Ready to start now?",
+            options: [{ label: "Let's begin!", value: "start" }]
+          })
+          setIsSubmitting(false);
+          return;
+        }
       }
-    }
-    
-    // Add user's selection to the chat
-    const selectedOption = currentQuestionObj?.options?.find(opt => opt.value === value)
-    if (selectedOption) {
-      addMessage({
-        id: `user-${Date.now()}`,
-        role: 'user',
-        content: selectedOption.label
-      })
-    } else {
-      addMessage({
-        id: `user-${Date.now()}`,
-        role: 'user',
-        content: value
-      })
-    }
+      
+      if (questionId === 'error-retry') {
+        if (value === 'retry') {
+          // Retry submission logic
+          setAssessmentComplete(true);
+          submitAssessment();
+          setIsSubmitting(false);
+          return;
+        }
+      }
+      
+      // Add user's selection to the chat
+      const selectedOption = currentQuestionObj?.options?.find(opt => opt.value === value)
+      if (selectedOption) {
+        addMessage({
+          id: `user-${Date.now()}`,
+          role: 'user',
+          content: selectedOption.label
+        })
+      } else {
+        addMessage({
+          id: `user-${Date.now()}`,
+          role: 'user',
+          content: value
+        })
+      }
 
-    // If the question has a field, update the form data
-    if (currentQuestionObj?.field) {
-      updateFormData(currentQuestionObj.field, value)
+      // If the question has a field, update the form data
+      if (currentQuestionObj?.field) {
+        updateFormData(currentQuestionObj.field, value)
+      }
+      
+      // Show typing indicator and next question
+      await showNextQuestion()
+    } catch (error) {
+      console.error('Error handling option select:', error);
+      // Show error to user
+      addMessage({
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: `An error occurred while processing your selection. Please try again.`,
+        options: [{ label: "Continue", value: "continue" }]
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    // Show typing indicator
-    await showNextQuestion()
   }
 
   // Handle text input submission
   const handleTextSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!userInput.trim()) return
+    if (!userInput.trim() || isSubmitting) return
     
-    // Find the current question
-    const currentQuestionObj = questions[currentQuestion]
+    setIsSubmitting(true)
     
-    // Add user's text to the chat
-    addMessage({
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: userInput
-    })
-    
-    // Update form data
-    if (currentQuestionObj?.field) {
-      updateFormData(currentQuestionObj.field, userInput)
+    try {
+      // Find the current question
+      const currentQuestionObj = questions[currentQuestion]
+      
+      // Add user's text to the chat
+      addMessage({
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: userInput
+      })
+      
+      // Update form data
+      if (currentQuestionObj?.field) {
+        updateFormData(currentQuestionObj.field, userInput)
+      }
+      
+      setUserInput('')
+      
+      // Show typing indicator and next question
+      await showNextQuestion()
+    } catch (error) {
+      console.error('Error handling text submit:', error)
+      // Show error to user
+      addMessage({
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: `An error occurred while processing your input. Please try again.`,
+        options: [{ label: "Continue", value: "continue" }]
+      })
+    } finally {
+      setIsSubmitting(false)
     }
-    
-    setUserInput('')
-    
-    // Show typing indicator and next question
-    await showNextQuestion()
   }
 
   // Update form data
@@ -301,12 +347,11 @@ export default function ChatAssessment() {
     // Wait for a brief period to simulate typing
     await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000))
     
-    // Remove typing indicator and show next question
+    // Remove typing indicator
     setMessages(prev => prev.filter(msg => msg.id !== typingId))
     
     // Move to next question
     const nextQuestionIndex = currentQuestion + 1
-    setCurrentQuestion(nextQuestionIndex)
     
     // If we have more questions, show the next one
     if (nextQuestionIndex < questions.length) {
@@ -317,12 +362,16 @@ export default function ChatAssessment() {
         nextContent = nextContent.replace(`{{${key}}}`, formData[key as keyof typeof formData] || 'your company')
       })
       
+      // Add the next question message before updating currentQuestion state
       addMessage({
         id: questions[nextQuestionIndex].id,
         role: 'assistant',
         content: nextContent,
         options: questions[nextQuestionIndex].options
       })
+      
+      // Update the current question index AFTER adding the message
+      setCurrentQuestion(nextQuestionIndex)
       
       // If this is the completion message, trigger submission
       if (questions[nextQuestionIndex].isCompletion) {
@@ -334,7 +383,12 @@ export default function ChatAssessment() {
 
   // Add a message to the chat
   const addMessage = (message: Message) => {
-    setMessages(prev => [...prev, message])
+    console.log('Adding message:', message);
+    setMessages(prev => {
+      const newMessages = [...prev, message];
+      console.log('New messages array length:', newMessages.length);
+      return newMessages;
+    });
   }
 
   // Submit the assessment
@@ -434,9 +488,10 @@ export default function ChatAssessment() {
                   key={option.value}
                   onClick={() => handleOptionSelect(option.value, message.id)}
                   className="option-button hover:scale-105 transition-transform"
+                  style={{ color: 'var(--button-text, #333)', fontWeight: 500 }}
                 >
-                  {option.label}
-                  {option.hint && <div className="option-hint">{option.hint}</div>}
+                  <span className="option-label">{option.label}</span>
+                  {option.hint && <div className="option-hint" style={{ color: 'var(--hint-text, #555)' }}>{option.hint}</div>}
                 </button>
               ))}
             </div>
