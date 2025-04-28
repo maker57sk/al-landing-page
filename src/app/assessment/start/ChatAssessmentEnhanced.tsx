@@ -107,15 +107,15 @@ export default function ChatAssessmentEnhanced() {
   const questions = useRef<Question[]>([
     {
       id: 'welcome',
-      content: "👋 **Welcome to the AIML UAE Assessment!**\n\nI'll help you <AuroraText>Discover Your AI Transformation Path</AuroraText> for your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.",
+      content: "👋 **Welcome to the AIML UAE Assessment!**\n\nI&apos;ll help you <AuroraText>Discover Your AI Transformation Path</AuroraText> for your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.",
       options: [
-        { label: "Let's get started", value: "start" },
+        { label: "Let&apos;s get started", value: "start" },
         { label: "Tell me more about this assessment", value: "more-info" }
       ]
     },
     {
       id: 'company-name',
-      content: "To personalize your experience, what's the **name of your company or organization**?",
+      content: "To personalize your experience, what&apos;s the **name of your company or organization**?",
       field: 'company-name',
       type: 'text'
     },
@@ -138,7 +138,7 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'company-size',
-      content: "What's the **size of {{company-name}}** in terms of employees?",
+      content: "What&apos;s the **size of {{company-name}}** in terms of employees?",
       field: 'company-size',
       options: [
         { label: "1-10 employees", value: "1-10" },
@@ -150,7 +150,7 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'tech-transition',
-      content: "Great! Let's talk about your **technology landscape** to understand what AI solutions might work best for you.",
+      content: "Great! Let&apos;s talk about your **technology landscape** to understand what AI solutions might work best for you.",
       options: [
         { label: "Continue", value: "continue" }
       ]
@@ -172,7 +172,7 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'data-availability',
-      content: "How would you describe {{company-name}}'s **data readiness**?",
+      content: "How would you describe {{company-name}}&apos;s **data readiness**?",
       field: 'data-availability',
       options: [
         { label: "Well-organized data", value: "organized", hint: "Clean, structured data in databases" },
@@ -184,7 +184,7 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'ai-experience',
-      content: "What's {{company-name}}'s **experience with AI** so far?",
+      content: "What&apos;s {{company-name}}&apos;s **experience with AI** so far?",
       field: 'ai-experience',
       options: [
         { label: "Extensive", value: "extensive", hint: "Multiple AI implementations" },
@@ -195,14 +195,14 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'business-transition',
-      content: "✨ Great! You're more than **halfway done**! ✨\nNow let's talk about your **business goals** and challenges to help us provide tailored AI recommendations.",
+      content: "✨ Great! You&apos;re more than **halfway done**! ✨\nNow let&apos;s talk about your **business goals** and challenges to help us provide tailored AI recommendations.",
       options: [
-        { label: "Let's continue", value: "continue" }
+        { label: "Let&apos;s continue", value: "continue" }
       ]
     },
     {
       id: 'primary-goals',
-      content: "What are {{company-name}}'s **primary goals** for implementing AI?",
+      content: "What are {{company-name}}&apos;s **primary goals** for implementing AI?",
       field: 'primary-goals',
       options: [
         { label: "Improving operational efficiency", value: "efficiency" },
@@ -222,7 +222,7 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'completion',
-      content: "🎉 **Thank you for completing the assessment!** 🎉\n\nI'm generating your **personalized AI opportunities report** now...",
+      content: "🎉 **Thank you for completing the assessment!** 🎉\n\nI&apos;m generating your **personalized AI opportunities report** now...",
       isCompletion: true
     }
   ])
@@ -245,7 +245,7 @@ export default function ChatAssessmentEnhanced() {
     // Find the current question
     const currentQuestionObj = questions.current[currentQuestion]
     
-    // Add user's message to chat
+    // Add user&apos;s message to chat
     addMessage({
       id: `user-${Date.now()}`,
       role: 'user',
@@ -283,7 +283,7 @@ export default function ChatAssessmentEnhanced() {
 
   // Add additional initialization to fix potential race condition
   useEffect(() => {
-    // If we still don't have messages after a short delay, force initialization
+    // If we still don&apos;t have messages after a short delay, force initialization
     const timer = setTimeout(() => {
       if (messages.length === 0) {
         console.log('Forcing welcome message initialization');
@@ -354,8 +354,8 @@ export default function ChatAssessmentEnhanced() {
           addMessage({
             id: 'more-info-response',
             role: 'assistant',
-            content: "This assessment helps us understand your business needs and technical landscape. You'll answer 9 quick questions, and then we'll generate a personalized report showing how AI can benefit your specific situation. All your information is kept confidential. Ready to start now?",
-            options: [{ label: "Let's begin!", value: "start" }]
+            content: "This assessment helps us understand your business needs and technical landscape. You&apos;ll answer 9 quick questions, and then we&apos;ll generate a personalized report showing how AI can benefit your specific situation. All your information is kept confidential. Ready to start now?",
+            options: [{ label: "Let&apos;s begin!", value: "start" }]
           })
           setIsSubmitting(false);
           return;
@@ -372,7 +372,7 @@ export default function ChatAssessmentEnhanced() {
         }
       }
       
-      // Add user's selection to the chat
+      // Add user&apos;s selection to the chat
       const selectedOption = currentQuestionObj?.options?.find(opt => opt.value === value)
       if (selectedOption) {
         addMessage({
@@ -501,7 +501,7 @@ export default function ChatAssessmentEnhanced() {
       addMessage({
         id: 'success',
         role: 'assistant',
-        content: "Your assessment has been submitted successfully! We're preparing your personalized AI opportunities report."
+        content: "Your assessment has been submitted successfully! We&apos;re preparing your personalized AI opportunities report."
       })
       
       // Navigate to the results page after a brief delay
@@ -515,7 +515,7 @@ export default function ChatAssessmentEnhanced() {
       addMessage({
         id: `error-${Date.now()}`,
         role: 'assistant',
-        content: `I'm sorry, there was an error submitting your assessment: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`,
+        content: `I&apos;m sorry, there was an error submitting your assessment: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`,
         options: [{ label: "Try Again", value: "retry" }]
       })
       
@@ -612,7 +612,7 @@ export default function ChatAssessmentEnhanced() {
   // Generate motivational messages based on progress
   const getMotivationalMessage = () => {
     if (progress < 30) return "Just starting out! 🚀"
-    if (progress < 60) return "You're making great progress! 👍"
+    if (progress < 60) return "You&apos;re making great progress! 👍"
     if (progress < 90) return "Almost there! 🙌"
     return "Final stretch! 🏁"
   }
@@ -677,7 +677,7 @@ export default function ChatAssessmentEnhanced() {
                   <div className="flex flex-col space-y-3 max-w-[85%]">
                     <div className="assistant-message">
                       <div dangerouslySetInnerHTML={{ 
-                        __html: processMessageContent("👋 **Welcome to the AIML UAE Assessment!**\n\nI'll help you discover how AI can transform your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.") 
+                        __html: processMessageContent("👋 **Welcome to the AIML UAE Assessment!**\n\nI&apos;ll help you discover how AI can transform your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.") 
                       }} />
                     </div>
                     <div className="flex flex-wrap gap-2 mt-2">
@@ -685,7 +685,7 @@ export default function ChatAssessmentEnhanced() {
                         onClick={() => handleOptionSelect("start", "welcome")}
                         className="option-button hover:scale-105 transition-transform"
                       >
-                        <span className="option-label">Let's get started</span>
+                        <span className="option-label">Let&apos;s get started</span>
                       </button>
                       <button
                         onClick={() => handleOptionSelect("more-info", "welcome")}
