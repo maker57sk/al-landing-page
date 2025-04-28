@@ -7,6 +7,41 @@ import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import './ChatAssessmentEnhanced.css'
 
+// Define the aurora text component
+interface AuroraTextProps {
+  children: React.ReactNode;
+  className?: string;
+  colors?: string[];
+  speed?: number;
+}
+
+const AuroraText = ({ 
+  children, 
+  className = "", 
+  colors = ["#FF0080", "#7928CA", "#0070F3", "#38bdf8"], 
+  speed = 1 
+}: AuroraTextProps) => {
+  const gradientStyle = {
+    backgroundImage: `linear-gradient(135deg, ${colors.join(", ")}, ${colors[0]})`,
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    animationDuration: `${10 / speed}s`,
+  };
+
+  return (
+    <span className={`relative inline-block ${className}`}>
+      <span className="sr-only">{children}</span>
+      <span
+        className="relative animate-aurora bg-[length:200%_auto] bg-clip-text text-transparent"
+        style={gradientStyle}
+        aria-hidden="true"
+      >
+        {children}
+      </span>
+    </span>
+  );
+};
+
 // Define the message types for our chat interface
 type MessageRole = 'system' | 'user' | 'assistant';
 
@@ -72,7 +107,7 @@ export default function ChatAssessmentEnhanced() {
   const questions = useRef<Question[]>([
     {
       id: 'welcome',
-      content: "👋 **Welcome to the AIML UAE Assessment!**\n\nI'll help you discover how AI can transform your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.",
+      content: "👋 **Welcome to the AIML UAE Assessment!**\n\nI'll help you <AuroraText>Discover Your AI Transformation Path</AuroraText> for your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.",
       options: [
         { label: "Let's get started", value: "start" },
         { label: "Tell me more about this assessment", value: "more-info" }
@@ -281,8 +316,26 @@ export default function ChatAssessmentEnhanced() {
 
   // Process markdown-like syntax in messages
   const processMessageContent = (content: string) => {
-    // Replace **text** with <strong>text</strong> for bold emphasis
-    return content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    // Check if content contains React component tags
+    if (content.includes('<AuroraText>')) {
+      // Split the content by AuroraText tags and process each part
+      const parts = content.split(/(<AuroraText>.*?<\/AuroraText>)/);
+      return parts.map((part, index) => {
+        if (part.startsWith('<AuroraText>') && part.endsWith('</AuroraText>')) {
+          // Extract text inside the AuroraText tags
+          const text = part.replace('<AuroraText>', '').replace('</AuroraText>', '');
+          // Return the AuroraText component with the extracted text
+          return <AuroraText key={index}>{text}</AuroraText>;
+        } else {
+          // Process regular markdown in non-component parts
+          const processed = part.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+          return <span key={index} dangerouslySetInnerHTML={{ __html: processed }} />;
+        }
+      });
+    } else {
+      // Replace **text** with <strong>text</strong> for bold emphasis
+      return content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
   }
 
   // Handle form data updates and show typing indicators between messages
@@ -493,7 +546,10 @@ export default function ChatAssessmentEnhanced() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
           >
-            <div dangerouslySetInnerHTML={{ __html: processMessageContent(message.content) }} />
+            {Array.isArray(processMessageContent(message.content)) 
+              ? processMessageContent(message.content)
+              : <div dangerouslySetInnerHTML={{ __html: processMessageContent(message.content) as string }} />
+            }
           </motion.div>
           
           {message.options && message.options.length > 0 && (

@@ -165,7 +165,7 @@ export default function AssessmentStart() {
           
           <PageIntro 
             eyebrow="Interactive AI Assessment"
-            title="Discover Your AI Transformation Path"
+            title=""
           >
             <TextAnimate className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight">
               Discover Your AI Transformation Path
