@@ -15,6 +15,7 @@ interface WhatsAppWidgetProps {
 declare global {
   interface Window {
     initWhatsAppWidget: (config: WhatsAppWidgetProps) => void;
+    whatsAppWidgetLoaded?: boolean;
   }
 }
 
@@ -29,11 +30,30 @@ export default function WhatsAppWidget({
 }: WhatsAppWidgetProps) {
   
   useEffect(() => {
+    // Check if script is already loaded
+    if (window.whatsAppWidgetLoaded) {
+      if (window.initWhatsAppWidget) {
+        window.initWhatsAppWidget({
+          phoneNumber,
+          name,
+          status,
+          avatar,
+          welcomeMessage,
+          buttonText,
+          autoOpen
+        });
+      }
+      return;
+    }
+
     // Load the WhatsApp widget script
     const script = document.createElement('script');
     script.src = 'https://scripts.getwidget.com/whatsapp.js';
     script.async = true;
     script.onload = () => {
+      // Mark as loaded
+      window.whatsAppWidgetLoaded = true;
+      
       // Initialize the widget once the script is loaded
       if (window.initWhatsAppWidget) {
         window.initWhatsAppWidget({
@@ -52,7 +72,8 @@ export default function WhatsAppWidget({
     
     // Cleanup function
     return () => {
-      document.body.removeChild(script);
+      // We don't remove the script on unmount to prevent reloading
+      // the same script multiple times, causing the duplicate declaration
     };
   }, [phoneNumber, name, status, avatar, welcomeMessage, buttonText, autoOpen]);
   

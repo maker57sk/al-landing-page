@@ -39,7 +39,8 @@ export function Logo({
         alt="AI/ML Logo"
         width={82}
         height={82}
-        className={` 'brightness-[100]' inline-block`}
+        style={{ height: 'auto' }}
+        className={`'brightness-[100]' inline-block`}
       />
       <span className={`ml-4 inline-block ${invert ? 'text-white' : 'text-black'}`}>
       <p className={clsx(
