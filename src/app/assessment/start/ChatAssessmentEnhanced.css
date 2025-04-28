@@ -86,15 +86,19 @@
   position: relative;
 }
 
-.message-user {
+.user-message {
   background: var(--primary-gradient);
   color: white;
   margin-left: auto;
   border-bottom-right-radius: 0;
   box-shadow: var(--shadow-md);
+  padding: 1rem 1.25rem;
+  border-radius: var(--border-radius-lg);
+  position: relative;
+  animation: fadeIn 0.4s ease-out;
 }
 
-.message-user::after {
+.user-message::after {
   content: '';
   position: absolute;
   right: -10px;
@@ -105,26 +109,32 @@
   border-bottom: 10px solid transparent;
 }
 
-.message-assistant {
+.assistant-message {
   background-color: white;
   border: 1px solid var(--neutral-200);
   border-top-left-radius: 0;
   box-shadow: var(--shadow-sm);
+  padding: 1rem 1.25rem;
+  border-radius: var(--border-radius-lg);
+  position: relative;
+  animation: fadeIn 0.4s ease-out;
+  color: white;
+  background: var(--primary-gradient);
 }
 
-.message-assistant::before {
+.assistant-message::before {
   content: '';
   position: absolute;
   left: -10px;
   top: 0;
   border-top: 10px solid transparent;
-  border-right: 10px solid white;
+  border-right: 10px solid var(--primary-color);
   border-left: 10px solid transparent;
   border-bottom: 10px solid transparent;
 }
 
-.message-assistant strong {
-  color: var(--primary-color);
+.assistant-message strong {
+  color: white;
   font-weight: 600;
 }
 
@@ -134,10 +144,10 @@
   align-items: center;
   padding: 0.75rem;
   width: fit-content;
-  background-color: white;
+  background: var(--primary-gradient);
   border-radius: var(--border-radius-lg);
   border-top-left-radius: 0;
-  border: 1px solid var(--neutral-200);
+  border: 1px solid var(--primary-dark);
   margin-bottom: 1.25rem;
 }
 
@@ -145,7 +155,7 @@
   height: 8px;
   width: 8px;
   margin: 0 3px;
-  background-color: var(--primary-color);
+  background-color: white;
   border-radius: 50%;
   display: inline-block;
   animation: bouncing 1.4s infinite ease-in-out both;
@@ -375,14 +385,14 @@
     background-color: var(--neutral-800);
   }
   
-  .message-assistant {
-    background-color: var(--neutral-700);
-    border-color: var(--neutral-600);
+  .assistant-message {
+    background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+    border-color: var(--primary-dark);
     color: white;
   }
   
-  .message-assistant::before {
-    border-right-color: var(--neutral-700);
+  .assistant-message::before {
+    border-right-color: #4f46e5;
   }
   
   .option-button {
@@ -418,5 +428,21 @@
   .typing-indicator {
     background-color: var(--neutral-700);
     border-color: var(--neutral-600);
+  }
+}
+
+/* Utility classes for text colors */
+.text-primary-600 {
+  color: var(--primary-color);
+}
+
+.dark .text-primary-400 {
+  color: var(--primary-light);
+}
+
+/* Additional dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .text-primary-600 {
+    color: var(--primary-light);
   }
 } 

@@ -232,17 +232,40 @@ export default function ChatAssessmentEnhanced() {
   // Initialize chat with welcome message
   useEffect(() => {
     console.log('Initializing assessment chat...');
-    setMessages([
-      {
-        id: 'welcome',
-        role: 'assistant',
-        content: questions.current[0].content,
-        options: questions.current[0].options
-      }
-    ]);
+    if (messages.length === 0) {
+      setMessages([
+        {
+          id: 'welcome',
+          role: 'assistant',
+          content: questions.current[0].content,
+          options: questions.current[0].options
+        }
+      ]);
+    }
     console.log('Welcome message set');
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, []);
+
+  // Add additional initialization to fix potential race condition
+  useEffect(() => {
+    // If we still don't have messages after a short delay, force initialization
+    const timer = setTimeout(() => {
+      if (messages.length === 0) {
+        console.log('Forcing welcome message initialization');
+        setMessages([
+          {
+            id: 'welcome',
+            role: 'assistant',
+            content: questions.current[0].content,
+            options: questions.current[0].options
+          }
+        ]);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Add a ref for the messages container
   const messagesContainerRef = useRef<HTMLDivElement>(null)
@@ -576,7 +599,7 @@ export default function ChatAssessmentEnhanced() {
                 </svg>
               </div>
               <div className="ml-3">
-                <div className="font-medium">AI Assessment Assistant</div>
+                <div className="font-medium text-lg text-primary-600 dark:text-primary-400">AI Assessment Assistant</div>
                 <div className="text-xs text-neutral-500">
                   {isSubmitting ? 'Processing your assessment...' : 
                     <span className="flex items-center">
@@ -591,7 +614,34 @@ export default function ChatAssessmentEnhanced() {
           
           {/* Chat messages */}
           <div className="chat-messages flex-1 overflow-y-auto" ref={messagesContainerRef}>
-            <div className="flex flex-col space-y-4 p-1">
+            <div className="flex flex-col space-y-4 p-4">
+              {/* Fallback welcome message if messages array is empty */}
+              {messages.length === 0 && (
+                <div className="flex justify-start">
+                  <div className="flex flex-col space-y-3 max-w-[85%]">
+                    <div className="assistant-message">
+                      <div dangerouslySetInnerHTML={{ 
+                        __html: processMessageContent("👋 **Welcome to the AIML UAE Assessment!**\n\nI'll help you discover how AI can transform your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.") 
+                      }} />
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      <button
+                        onClick={() => handleOptionSelect("start", "welcome")}
+                        className="option-button hover:scale-105 transition-transform"
+                      >
+                        <span className="option-label">Let's get started</span>
+                      </button>
+                      <button
+                        onClick={() => handleOptionSelect("more-info", "welcome")}
+                        className="option-button hover:scale-105 transition-transform"
+                      >
+                        <span className="option-label">Tell me more about this assessment</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               <AnimatePresence>
                 {messages.map((message) => (
                   <motion.div 

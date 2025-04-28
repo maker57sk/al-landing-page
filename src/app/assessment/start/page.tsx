@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, ReactNode } from 'react'
 import { Button } from '@/components/Button'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
@@ -10,6 +10,134 @@ import { DevBypassAuth } from '@/components/DevBypassAuth'
 import { isDevelopment } from '@/utils/environment'
 import ChatAssessmentEnhanced from '@/app/assessment/start/ChatAssessmentEnhanced'
 import { motion } from 'framer-motion'
+
+// Import MagicUI components
+interface AnimatedGridPatternProps {
+  children: ReactNode;
+  className?: string;
+  containerClassName?: string;
+  speed?: "slow" | "medium" | "fast";
+  [key: string]: any;
+}
+
+const AnimatedGridPattern = ({ 
+  children, 
+  className = "", 
+  containerClassName = "", 
+  speed = "slow",
+  ...props 
+}: AnimatedGridPatternProps) => {
+  const patternOpacity = 0.05;
+  
+  return (
+    <div className={`relative ${containerClassName}`} {...props}>
+      <div className="absolute inset-0 z-0 overflow-hidden opacity-50">
+        <div 
+          className={`absolute inset-0 bg-grid-pattern ${
+            speed === "fast" 
+              ? "animate-grid-pattern-fast" 
+              : speed === "medium"
+              ? "animate-grid-pattern-medium"
+              : "animate-grid-pattern-slow"
+          }`}
+          style={{
+            backgroundSize: "30px 30px",
+            backgroundImage: `linear-gradient(to right, rgba(var(--grid-color, 0, 0, 255), ${patternOpacity}) 1px, transparent 1px), 
+                              linear-gradient(to bottom, rgba(var(--grid-color, 0, 0, 255), ${patternOpacity}) 1px, transparent 1px)`,
+            maskImage: "radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 60%, rgba(0, 0, 0, 0) 80%)"
+          }}
+        ></div>
+      </div>
+      <div className={`relative z-10 ${className}`}>{children}</div>
+    </div>
+  );
+};
+
+// Text Animate component for enhancing text display
+interface TextAnimateProps {
+  children: ReactNode;
+  text?: string;
+  className?: string;
+  once?: boolean;
+  repeatDelay?: number;
+  [key: string]: any;
+}
+
+const TextAnimate = ({ 
+  children, 
+  text, 
+  className = "", 
+  once = true, 
+  repeatDelay = 0, 
+  ...rest 
+}: TextAnimateProps) => {
+  const content = text || children;
+  
+  return (
+    <span className={`inline-block ${className}`} {...rest}>
+      {typeof content === "string" ? (
+        <motion.span
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, ease: "easeInOut" }}
+        >
+          {content.split(" ").map((word, i) => (
+            <motion.span
+              key={`${word}-${i}`}
+              className="inline-block"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: i * 0.1,
+                duration: 0.4,
+                ease: "easeIn"
+              }}
+            >
+              {word}
+              <span className="inline-block">&nbsp;</span>
+            </motion.span>
+          ))}
+        </motion.span>
+      ) : (
+        content
+      )}
+    </span>
+  );
+};
+
+// Shiny Border component for the assessment container
+interface ShineBorderProps {
+  children: ReactNode;
+  className?: string;
+  borderWidth?: number;
+  interval?: number;
+}
+
+const ShineBorder = ({ 
+  children, 
+  className = "", 
+  borderWidth = 1, 
+  interval = 3 
+}: ShineBorderProps) => {
+  return (
+    <div 
+      className={`group relative p-[1px] overflow-hidden rounded-xl ${className}`}
+      style={{
+        background: `linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(59, 130, 246, 0.6) 50%, rgba(0,0,0,0) 100%)`,
+        backgroundSize: '200% 100%',
+        animation: `shine ${interval}s linear infinite`
+      }}
+    >
+      <style jsx global>{`
+        @keyframes shine {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+      `}</style>
+      {children}
+    </div>
+  );
+};
 
 export default function AssessmentStart() {
   // Using state to avoid hydration mismatch
@@ -26,13 +154,23 @@ export default function AssessmentStart() {
   return (
     <AuthWrapper>
       <>
-        <div className="relative overflow-hidden">
+        <AnimatedGridPattern
+          containerClassName="min-h-screen"
+          className="relative overflow-hidden"
+          speed="slow"
+        >
           {/* Background gradient elements */}
           <div className="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full filter blur-3xl opacity-30" />
           <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-blue-500/20 rounded-full filter blur-3xl opacity-30" />
           
-          <PageIntro eyebrow="Interactive AI Assessment" title="Discover Your AI Transformation Path">
-            <p className="text-lg max-w-3xl mx-auto">
+          <PageIntro 
+            eyebrow="Interactive AI Assessment"
+            title="Discover Your AI Transformation Path"
+          >
+            <TextAnimate className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight">
+              Discover Your AI Transformation Path
+            </TextAnimate>
+            <p className="text-lg max-w-3xl mx-auto mt-6">
               Chat with our intelligent assistant to uncover tailored AI opportunities for your business.
               Get a personalized roadmap to implement AI solutions that drive real results.
             </p>
@@ -65,25 +203,27 @@ export default function AssessmentStart() {
 
           <Container className="mt-12 md:mt-16 pb-16 relative z-10">
             <div className="max-w-5xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/40 dark:to-blue-950/40 p-1 rounded-2xl shadow-lg"
-              >
-                <div className="bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm rounded-xl overflow-hidden">
-                  <div className="p-4 md:p-6">
-                    <ChatAssessmentEnhanced />
+              <ShineBorder className="shadow-xl" interval={5}>
+                <motion.div
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="bg-gradient-to-br from-indigo-50/90 to-blue-50/90 dark:from-indigo-950/90 dark:to-blue-950/90 rounded-xl"
+                >
+                  <div className="bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm rounded-xl overflow-hidden">
+                    <div className="p-4 md:p-6">
+                      <ChatAssessmentEnhanced />
+                    </div>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </ShineBorder>
               
               <div className="mt-8 text-center text-sm text-neutral-600 dark:text-neutral-400">
                 <p>Your data is secure and will never be shared with third parties.</p>
               </div>
             </div>
           </Container>
-        </div>
+        </AnimatedGridPattern>
       </>
     </AuthWrapper>
   )
