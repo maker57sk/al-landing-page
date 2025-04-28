@@ -193,7 +193,7 @@ export default function ChatAssessment() {
       }
     ]);
     console.log('Welcome message set');
-  }, [questions])
+  }, [])
 
   // Add a ref for the messages container
   const messagesContainerRef = useRef<HTMLDivElement>(null)
