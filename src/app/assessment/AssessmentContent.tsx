@@ -254,7 +254,7 @@ export function AssessmentContent() {
                   <p className="text-sm text-neutral-600">{testimonial.position}, {testimonial.company}</p>
                 </div>
               </div>
-              <p className="text-neutral-600 italic">"{testimonial.text}"</p>
+              <p className="text-neutral-600 italic">&ldquo;{testimonial.text}&rdquo;</p>
               <div className="mt-4 flex">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <svg key={i} className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">

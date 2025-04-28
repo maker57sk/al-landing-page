@@ -51,7 +51,7 @@ export default function ChatAssessment() {
   const progress = Math.round(((currentQuestion) / totalQuestions) * 100)
 
   // Questions and scripts for the conversational interface
-  const questions = [
+  const questions = useRef([
     {
       id: 'welcome',
       content: "👋 Hi there! I'm your **AI Assessment Assistant**. I'll help you discover how AI can transform your business in just **2 minutes**. You'll get a **personalized report** at the end.\n\nReady to start?",
@@ -179,7 +179,7 @@ export default function ChatAssessment() {
       content: "🎉 **Thank you for completing the assessment!** 🎉\n\nI'm generating your **personalized AI opportunities report** now...",
       isCompletion: true
     }
-  ]
+  ])
 
   // Initialize chat with welcome message
   useEffect(() => {
@@ -188,11 +188,12 @@ export default function ChatAssessment() {
       {
         id: 'welcome',
         role: 'assistant',
-        content: questions[0].content,
-        options: questions[0].options
+        content: questions.current[0].content,
+        options: questions.current[0].options
       }
     ]);
     console.log('Welcome message set');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Add a ref for the messages container
@@ -221,7 +222,7 @@ export default function ChatAssessment() {
     
     try {
       // Find the current question
-      const currentQuestionObj = questions.find(q => q.id === questionId)
+      const currentQuestionObj = questions.current.find(q => q.id === questionId)
       
       // Handle special cases
       if (questionId === 'welcome') {
@@ -293,7 +294,7 @@ export default function ChatAssessment() {
     
     try {
       // Find the current question
-      const currentQuestionObj = questions[currentQuestion]
+      const currentQuestionObj = questions.current[currentQuestion]
       
       // Add user's text to the chat
       addMessage({
@@ -354,8 +355,8 @@ export default function ChatAssessment() {
     const nextQuestionIndex = currentQuestion + 1
     
     // If we have more questions, show the next one
-    if (nextQuestionIndex < questions.length) {
-      let nextContent = questions[nextQuestionIndex].content
+    if (nextQuestionIndex < questions.current.length) {
+      let nextContent = questions.current[nextQuestionIndex].content
       
       // Replace placeholders with actual values
       Object.keys(formData).forEach(key => {
@@ -364,17 +365,17 @@ export default function ChatAssessment() {
       
       // Add the next question message before updating currentQuestion state
       addMessage({
-        id: questions[nextQuestionIndex].id,
+        id: questions.current[nextQuestionIndex].id,
         role: 'assistant',
         content: nextContent,
-        options: questions[nextQuestionIndex].options
+        options: questions.current[nextQuestionIndex].options
       })
       
       // Update the current question index AFTER adding the message
       setCurrentQuestion(nextQuestionIndex)
       
       // If this is the completion message, trigger submission
-      if (questions[nextQuestionIndex].isCompletion) {
+      if (questions.current[nextQuestionIndex].isCompletion) {
         setAssessmentComplete(true)
         submitAssessment()
       }
@@ -509,13 +510,13 @@ export default function ChatAssessment() {
 
   // Helper to determine if current question is a text input
   const currentQuestionIsText = () => {
-    const q = questions[currentQuestion]
+    const q = questions.current[currentQuestion]
     return q && (q.type === 'text' || !q.options)
   }
 
   // Helper to determine if current question is the last one being shown
   const isLastQuestion = () => {
-    return currentQuestion === questions.length - 1 || assessmentComplete
+    return currentQuestion === questions.current.length - 1 || assessmentComplete
   }
 
   // Generate motivational messages based on progress
