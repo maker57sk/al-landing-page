@@ -50,8 +50,9 @@ interface FormData {
   "company-name": string;
   industry: string;
   "company-size": string;
-  "tech-stack": string;
+  region: string;
   "data-availability": string;
+  "tech-infrastructure": string;
   "ai-experience": string;
   "primary-goals": string;
   "business-challenges": string;
@@ -96,8 +97,9 @@ export default function ChatAssessmentEnhanced() {
     "company-name": '',
     industry: '',
     "company-size": '',
-    "tech-stack": '',
+    region: '',
     "data-availability": '',
+    "tech-infrastructure": '',
     "ai-experience": '',
     "primary-goals": '',
     "business-challenges": ''
@@ -149,6 +151,17 @@ export default function ChatAssessmentEnhanced() {
       ]
     },
     {
+      id: 'region',
+      content: "Where is **{{company-name}}** primarily operating?",
+      field: 'region',
+      options: [
+        { label: "UAE", value: "uae" },
+        { label: "Other GCC Countries", value: "gcc" },
+        { label: "MENA Region", value: "mena" },
+        { label: "Global", value: "global" }
+      ]
+    },
+    {
       id: 'tech-transition',
       content: "Great! Let&apos;s talk about your **technology landscape** to understand what AI solutions might work best for you.",
       options: [
@@ -156,17 +169,14 @@ export default function ChatAssessmentEnhanced() {
       ]
     },
     {
-      id: 'tech-stack',
-      content: "What **technology platforms** is {{company-name}} currently using? (Select any that apply)",
-      field: 'tech-stack',
+      id: 'tech-infrastructure',
+      content: "What **technology infrastructure** is {{company-name}} currently using?",
+      field: 'tech-infrastructure',
       options: [
-        { label: "Microsoft/Azure", value: "microsoft" },
-        { label: "Google Cloud", value: "google" },
-        { label: "AWS", value: "aws" },
-        { label: "On-premise servers", value: "on-premise" },
-        { label: "SAP", value: "sap" },
-        { label: "Oracle", value: "oracle" },
-        { label: "Other cloud platforms", value: "other-cloud" },
+        { label: "Cloud-based", value: "cloud", hint: "Using AWS, Azure, GCP, etc." },
+        { label: "On-premise", value: "on-premise", hint: "Local servers and infrastructure" },
+        { label: "Hybrid", value: "hybrid", hint: "Mix of cloud and on-premise" },
+        { label: "Limited infrastructure", value: "limited", hint: "Basic IT setup" },
         { label: "Not sure", value: "unknown" }
       ]
     },
@@ -469,44 +479,72 @@ export default function ChatAssessmentEnhanced() {
         content: "Processing your assessment..."
       })
       
+      // Validate required fields before submission
+      const requiredFields = ['company-name', 'industry', 'company-size', 'region'];
+      const missingFields = requiredFields.filter(field => !formData[field as keyof FormData]);
+      
+      if (missingFields.length > 0) {
+        throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+      }
+      
       // Simulate API call with a delay
       await new Promise(resolve => setTimeout(resolve, 2000))
       
-      // Form the payload from our form data
-      const payload = {
-        companyName: formData["company-name"] || "your company",
-        industry: formData.industry,
-        companySize: formData["company-size"],
-        techStack: formData["tech-stack"],
-        dataAvailability: formData["data-availability"],
-        aiExperience: formData["ai-experience"],
-        primaryGoals: formData["primary-goals"],
-        businessChallenges: formData["business-challenges"]
-      }
+      console.log('Submitting assessment data:', formData);
       
-      // Send the data to our API
-      const response = await fetch('/api/submit-assessment', {
+      const response = await fetch('/api/assessment', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...formData,
+          submitted_at: new Date().toISOString(),
+        }),
       })
+
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch (e) {
+        console.error('Error parsing response:', e);
+        throw new Error('Failed to parse server response');
+      }
+
+      // Check for failure response
+      if (!response.ok && !responseData.success) {
+        throw new Error(responseData.message || `Server responded with ${response.status}: ${response.statusText}`);
+      }
       
-      if (!response.ok) {
-        throw new Error(`Server responded with ${response.status}: ${response.statusText}`)
+      // Check for required fields in response
+      if (!responseData.sessionId) {
+        throw new Error('No session ID returned from server');
+      }
+
+      // Store the session ID
+      sessionStorage.setItem('assessmentSessionId', responseData.sessionId);
+      
+      // Check for warnings in the response
+      if (responseData.warning) {
+        console.warn('Server warning:', responseData.warning);
+        // Add warning message
+        addMessage({
+          id: 'warning',
+          role: 'assistant',
+          content: `Note: ${responseData.warning}. Your assessment will continue, but we recommend contacting support if issues persist.`
+        });
       }
       
       // Add success message
       addMessage({
         id: 'success',
         role: 'assistant',
-        content: "Your assessment has been submitted successfully! We&apos;re preparing your personalized AI opportunities report."
+        content: "Your assessment has been submitted successfully! We're preparing your personalized AI opportunities report."
       })
       
       // Navigate to the results page after a brief delay
       setTimeout(() => {
-        router.push('/assessment/results')
+        router.push(`/assessment/results?session=${responseData.sessionId}`)
       }, 2000)
     } catch (err) {
       console.error('Error submitting assessment:', err)
@@ -515,7 +553,7 @@ export default function ChatAssessmentEnhanced() {
       addMessage({
         id: `error-${Date.now()}`,
         role: 'assistant',
-        content: `I&apos;m sorry, there was an error submitting your assessment: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`,
+        content: `I'm sorry, there was an error submitting your assessment: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`,
         options: [{ label: "Try Again", value: "retry" }]
       })
       

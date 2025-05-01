@@ -91,90 +91,109 @@ export default function AssessmentResults() {
       ]
     }
   ])
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    async function fetchAssessmentData() {
+  // Retry handler
+  const handleRetry = () => {
+    setError(null)
+    setLoading(true)
+    fetchAssessmentData()
+  }
+
+  // Move fetchAssessmentData outside useEffect for retry
+  async function fetchAssessmentData() {
+    try {
+      // Get sessionId from sessionStorage
+      const sessionId = sessionStorage.getItem('assessmentSessionId')
+      
+      if (!sessionId) {
+        setError('Your session has expired or is invalid. Please restart the assessment.')
+        setLoading(false)
+        return
+      }
+      
+      // First try to fetch from our API endpoint
       try {
-        // Get sessionId from sessionStorage
-        const sessionId = sessionStorage.getItem('assessmentSessionId')
+        const response = await fetch(`/api/assessment/results?sessionId=${sessionId}`)
         
-        if (!sessionId) {
-          console.log('No session ID found, using mock data')
+        if (response.ok) {
+          const data = await response.json()
+          if (data.success && data.assessment) {
+            setAssessmentData(data.assessment)
+            // If we have recommendations, use them instead of the mock data
+            if (data.recommendations && data.recommendations.length > 0) {
+              setRecommendations(data.recommendations)
+            }
+            setTimeout(() => {
+              setLoading(false)
+            }, 1000)
+            return
+          } else {
+            setError('Could not load your assessment results. Please try again later.')
+            setLoading(false)
+            return
+          }
+        } else if (response.status === 404) {
+          setError('We could not find your assessment results. Your session may have expired or there was a problem saving your data. Please try again or restart the assessment.')
+          setLoading(false)
+          return
+        } else {
+          const text = await response.text()
+          setError(`An error occurred: ${text || response.statusText}`)
           setLoading(false)
           return
         }
-        
-        // First try to fetch from our API endpoint
-        try {
-          const response = await fetch(`/api/assessment/results?sessionId=${sessionId}`)
-          
-          if (response.ok) {
-            const data = await response.json()
-            if (data.success && data.assessment) {
-              setAssessmentData(data.assessment)
-              console.log('Assessment data retrieved from API:', data)
-              
-              // If we have recommendations, use them instead of the mock data
-              if (data.recommendations && data.recommendations.length > 0) {
-                // Override the mock recommendations with the ones from the API
-                setRecommendations(data.recommendations)
-              }
-              
-              setTimeout(() => {
-                setLoading(false)
-              }, 1000) // Shorter delay since we have real data
-              return
-            }
-          } else {
-            console.warn('API request failed:', await response.text())
-          }
-        } catch (apiError) {
-          console.error('Error fetching from API:', apiError)
-        }
-        
-        // Fallback to direct Supabase query if API fails
-        if (isSupabaseConfigured()) {
-          // Fetch assessment data from Supabase
-          const { data, error } = await supabase
-            .from('assessments')
-            .select('*')
-            .eq('session_id', sessionId)
-            .single()
-            
-          if (error) {
-            console.error('Error fetching assessment data from Supabase:', error)
-          } else if (data) {
-            setAssessmentData({
-              id: data.id,
-              sessionId: data.session_id,
-              companyName: data.company_name,
-              industry: data.industry,
-              companySize: data.company_size,
-              region: data.region,
-              dataAvailability: data.data_availability,
-              techInfrastructure: data.tech_infrastructure,
-              aiExperience: data.ai_experience,
-              primaryGoals: data.primary_goals,
-              businessChallenges: data.business_challenges
-            })
-            console.log('Assessment data retrieved directly from Supabase:', data)
-          }
-        } else {
-          console.log('Supabase not configured, using mock data')
-        }
-        
-        // Always set loading to false, even if we couldn't fetch data
-        // This ensures users don't get stuck on the loading screen
-        setTimeout(() => {
-          setLoading(false)
-        }, 1500)
-      } catch (error) {
-        console.error('Error in fetchAssessmentData:', error)
+      } catch (apiError: any) {
+        setError('A network error occurred while fetching your results. Please check your connection and try again.')
         setLoading(false)
+        return
       }
+      
+      // Fallback to direct Supabase query if API fails
+      if (isSupabaseConfigured()) {
+        // Fetch assessment data from Supabase
+        const { data, error } = await supabase
+          .from('assessments')
+          .select('*')
+          .eq('session_id', sessionId)
+          .single()
+          
+        if (error) {
+          console.error('Error fetching assessment data from Supabase:', error)
+        } else if (data) {
+          setAssessmentData({
+            id: data.id,
+            sessionId: data.session_id,
+            companyName: data.company_name,
+            industry: data.industry,
+            companySize: data.company_size,
+            region: data.region,
+            dataAvailability: data.data_availability,
+            techInfrastructure: data.tech_infrastructure,
+            aiExperience: data.ai_experience,
+            primaryGoals: data.primary_goals,
+            businessChallenges: data.business_challenges
+          })
+          console.log('Assessment data retrieved directly from Supabase:', data)
+        }
+      } else {
+        console.log('Supabase not configured, using mock data')
+      }
+      
+      // Always set loading to false, even if we couldn't fetch data
+      // This ensures users don't get stuck on the loading screen
+      setTimeout(() => {
+        setLoading(false)
+      }, 1500)
+    } catch (error) {
+      setError('An unexpected error occurred. Please try again later.')
+      setLoading(false)
     }
-    
+  }
+
+  useEffect(() => {
     fetchAssessmentData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const roadmapPhases: RoadmapPhase[] = [
@@ -268,6 +287,28 @@ export default function AssessmentResults() {
           </div>
           <h2 className="text-lg font-semibold text-neutral-950">Generating Your AI Assessment</h2>
           <p className="text-neutral-600">Analyzing your business profile and identifying opportunities...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-white z-50">
+        <div className="max-w-md mx-auto p-8 rounded-lg shadow-lg border border-red-200 bg-red-50 text-center">
+          <div className="flex flex-col items-center">
+            <svg className="h-10 w-10 text-red-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
+            </svg>
+            <h2 className="text-xl font-semibold text-red-800 mb-2">Something went wrong</h2>
+            <p className="text-red-700 mb-6">{error}</p>
+            <div className="flex flex-col gap-2 w-full">
+              <Button onClick={handleRetry} className="w-full">Retry</Button>
+              <Link href="/assessment/start" className="w-full">
+                <Button className="w-full" invert>Restart Assessment</Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     )

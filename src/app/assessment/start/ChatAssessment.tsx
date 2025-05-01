@@ -419,20 +419,35 @@ export default function ChatAssessment() {
         }),
       })
 
-      if (!response.ok) {
-        // Get more detailed error information from the server
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Server error when submitting assessment');
+      let errorData;
+      try {
+        errorData = await response.json();
+      } catch (e) {
+        // If response is not JSON, use text
+        const text = await response.text();
+        errorData = { message: text || 'Unknown error occurred' };
       }
 
-      const data = await response.json()
-      
-      if (!data.sessionId) {
-        throw new Error('No session ID returned from server');
+      if (!response.ok) {
+        // Handle specific HTTP status codes
+        switch (response.status) {
+          case 404:
+            throw new Error('The assessment submission endpoint could not be found. Please try again later.');
+          case 400:
+            throw new Error(`Invalid submission: ${errorData.message || 'Please check your input.'}`);
+          case 500:
+            throw new Error('Server error. Our team has been notified. Please try again later.');
+          default:
+            throw new Error(errorData.message || `Error submitting assessment (${response.status})`);
+        }
+      }
+
+      if (!errorData.sessionId) {
+        throw new Error('No session ID returned from server. Please try again.');
       }
       
       // Store the session ID in sessionStorage for retrieval on results page
-      sessionStorage.setItem('assessmentSessionId', data.sessionId)
+      sessionStorage.setItem('assessmentSessionId', errorData.sessionId)
       
       // Add final success message before redirecting
       addMessage({
