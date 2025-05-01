@@ -52,9 +52,9 @@ interface FormData {
   "company-size": string;
   region: string;
   "data-availability": string;
-  "tech-infrastructure": string;
+  "tech-infrastructure": string[] | string;
   "ai-experience": string;
-  "primary-goals": string;
+  "primary-goals": string[] | string;
   "business-challenges": string;
 }
 
@@ -63,6 +63,7 @@ interface Option {
   label: string;
   value: string;
   hint?: string;
+  selected?: boolean; // For multi-select tracking
 }
 
 // Define question structure
@@ -74,6 +75,7 @@ interface Question {
   type?: 'text';
   isLongText?: boolean;
   isCompletion?: boolean;
+  multiSelect?: boolean; // Flag for multi-select questions
 }
 
 // Define message structure
@@ -83,6 +85,7 @@ interface Message {
   content: string;
   options?: Option[];
   isTyping?: boolean;
+  multiSelect?: boolean; // Flag for rendering multi-select UI
 }
 
 export default function ChatAssessmentEnhanced() {
@@ -93,6 +96,8 @@ export default function ChatAssessmentEnhanced() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [assessmentComplete, setAssessmentComplete] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  // State for tracking multi-select options
+  const [selectedOptions, setSelectedOptions] = useState<{[key: string]: Set<string>}>({})
   const [formData, setFormData] = useState<FormData>({
     "company-name": '',
     industry: '',
@@ -111,7 +116,7 @@ export default function ChatAssessmentEnhanced() {
       id: 'welcome',
       content: "👋 **Welcome to the AIML UAE Assessment!**\n\nI&apos;ll help you <AuroraText>Discover Your AI Transformation Path</AuroraText> for your business. This short assessment will allow me to understand your needs and provide personalized AI recommendations.",
       options: [
-        { label: "Let&apos;s get started", value: "start" },
+        { label: "Get started", value: "start" },
         { label: "Tell me more about this assessment", value: "more-info" }
       ]
     },
@@ -163,15 +168,16 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'tech-transition',
-      content: "Great! Let&apos;s talk about your **technology landscape** to understand what AI solutions might work best for you.",
+      content: `Great! Let's talk about your **technology landscape** to understand what AI solutions might work best for you.`,
       options: [
         { label: "Continue", value: "continue" }
       ]
     },
     {
       id: 'tech-infrastructure',
-      content: "What **technology infrastructure** is {{company-name}} currently using?",
+      content: "What **technology infrastructure** is {{company-name}} currently using? (Select all that apply)",
       field: 'tech-infrastructure',
+      multiSelect: true,
       options: [
         { label: "Cloud-based", value: "cloud", hint: "Using AWS, Azure, GCP, etc." },
         { label: "On-premise", value: "on-premise", hint: "Local servers and infrastructure" },
@@ -205,15 +211,16 @@ export default function ChatAssessmentEnhanced() {
     },
     {
       id: 'business-transition',
-      content: "✨ Great! You&apos;re more than **halfway done**! ✨\nNow let&apos;s talk about your **business goals** and challenges to help us provide tailored AI recommendations.",
+      content: `✨ Great! You're more than **halfway done**! ✨\nNow let's talk about your **business goals** and challenges to help us provide tailored AI recommendations.`,
       options: [
-        { label: "Let&apos;s continue", value: "continue" }
+        { label: "Continue", value: "continue" }
       ]
     },
     {
       id: 'primary-goals',
-      content: "What are {{company-name}}&apos;s **primary goals** for implementing AI?",
+      content: "What are {{company-name}}&apos;s **primary goals** for implementing AI? (Select all that apply)",
       field: 'primary-goals',
+      multiSelect: true,
       options: [
         { label: "Improving operational efficiency", value: "efficiency" },
         { label: "Enhancing customer experience", value: "customer" },
@@ -242,7 +249,7 @@ export default function ChatAssessmentEnhanced() {
   const progress = Math.min(100, Math.round((currentQuestion / (totalQuestions - 1)) * 100))
 
   // Update form data
-  const updateFormData = (field: keyof FormData, value: string) => {
+  const updateFormData = (field: keyof FormData, value: string | string[]) => {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
@@ -348,15 +355,58 @@ export default function ChatAssessmentEnhanced() {
     }
   }
 
-  // Handle form data updates and show typing indicators between messages
+  // Handle option selection for both single and multi-select
   const handleOptionSelect = async (value: string, questionId: string) => {
     // Prevent multiple clicks while processing
-    if (isSubmitting) return;
-    setIsSubmitting(true);
+    if (isSubmitting && !questions.current.find(q => q.id === questionId)?.multiSelect) return;
     
     try {
       // Find the current question
       const currentQuestionObj = questions.current.find(q => q.id === questionId)
+      
+      // For multi-select questions, add/remove from selectedOptions
+      if (currentQuestionObj?.multiSelect) {
+        // Initialize set if it doesn't exist
+        if (!selectedOptions[questionId]) {
+          setSelectedOptions(prev => ({ ...prev, [questionId]: new Set() }))
+        }
+        
+        // Toggle the selection
+        setSelectedOptions(prev => {
+          const newSelections = new Set(prev[questionId] || [])
+          
+          if (newSelections.has(value)) {
+            newSelections.delete(value)
+          } else {
+            newSelections.add(value)
+          }
+          
+          return { ...prev, [questionId]: newSelections }
+        })
+        
+        // Update the UI to show selected options
+        setMessages(prev => {
+          return prev.map(msg => {
+            if (msg.id === questionId && msg.options) {
+              // Find the current selected state for this option
+              const updatedOptions = msg.options.map(opt => ({
+                ...opt,
+                selected: opt.value === value 
+                  ? !opt.selected // Toggle the clicked option
+                  : opt.selected // Keep others as is
+              }))
+              
+              return { ...msg, options: updatedOptions }
+            }
+            return msg
+          })
+        })
+        
+        return // Don't proceed to next question yet
+      }
+      
+      // For single-select, proceed as before
+      setIsSubmitting(true);
       
       // Handle special cases
       if (questionId === 'welcome') {
@@ -365,7 +415,7 @@ export default function ChatAssessmentEnhanced() {
             id: 'more-info-response',
             role: 'assistant',
             content: "This assessment helps us understand your business needs and technical landscape. You&apos;ll answer 9 quick questions, and then we&apos;ll generate a personalized report showing how AI can benefit your specific situation. All your information is kept confidential. Ready to start now?",
-            options: [{ label: "Let&apos;s begin!", value: "start" }]
+            options: [{ label: `Let's begin!`, value: "start" }]
           })
           setIsSubmitting(false);
           return;
@@ -408,7 +458,50 @@ export default function ChatAssessmentEnhanced() {
     } catch (err) {
       console.error('Error processing selection:', err)
     } finally {
-      setIsSubmitting(false)
+      if (!questions.current.find(q => q.id === questionId)?.multiSelect) {
+        setIsSubmitting(false)
+      }
+    }
+  }
+
+  // Submit selected options for multi-select questions
+  const handleMultiSelectSubmit = async (questionId: string) => {
+    setIsSubmitting(true);
+    
+    try {
+      const questionObj = questions.current.find(q => q.id === questionId);
+      if (!questionObj || !questionObj.field) return;
+      
+      // Convert Set to Array for selected values
+      const selectedValues = Array.from(selectedOptions[questionId] || []);
+      
+      // Don't proceed if nothing is selected
+      if (selectedValues.length === 0) {
+        setIsSubmitting(false);
+        return;
+      }
+      
+      // Get selected option labels for display in chat
+      const selectedLabels = questionObj.options
+        ?.filter(opt => selectedValues.includes(opt.value))
+        .map(opt => opt.label);
+      
+      // Add user's selections to chat
+      addMessage({
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: selectedLabels?.join(', ') || selectedValues.join(', ')
+      });
+      
+      // Update form data with array of selected values
+      updateFormData(questionObj.field, selectedValues);
+      
+      // Show next question
+      await showNextQuestion();
+    } catch (err) {
+      console.error('Error submitting multi-select:', err);
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -438,7 +531,10 @@ export default function ChatAssessmentEnhanced() {
       
       // Replace placeholders with actual values
       Object.keys(formData).forEach(key => {
-        nextContent = nextContent.replace(`{{${key}}}`, formData[key as keyof typeof formData] || 'your company')
+        const value = formData[key as keyof typeof formData];
+        // Check if the value is an array and convert it to a comma-separated string
+        const displayValue = Array.isArray(value) ? value.join(', ') : value as string;
+        nextContent = nextContent.replace(`{{${key}}}`, displayValue || 'your company');
       })
       
       // Add the next question message before updating currentQuestion state
@@ -446,7 +542,8 @@ export default function ChatAssessmentEnhanced() {
         id: questions.current[nextQuestionIndex].id,
         role: 'assistant',
         content: nextContent,
-        options: questions.current[nextQuestionIndex].options
+        options: questions.current[nextQuestionIndex].options,
+        multiSelect: questions.current[nextQuestionIndex].multiSelect
       })
       
       // Update the current question index AFTER adding the message
@@ -602,31 +699,88 @@ export default function ChatAssessmentEnhanced() {
           
           {message.options && message.options.length > 0 && (
             <motion.div 
-              className="flex flex-wrap gap-2 mt-2"
+              className={`flex ${message.multiSelect ? 'flex-col space-y-2' : 'flex-wrap gap-2'} mt-2`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.4 }}
             >
               <AnimatePresence>
-                {message.options.map((option) => (
-                  <motion.button
-                    key={option.value}
-                    onClick={() => handleOptionSelect(option.value, message.id)}
-                    className="option-button hover:scale-105 transition-transform"
-                    whileHover={{ 
-                      scale: 1.05, 
-                      boxShadow: "0 10px 15px -3px rgba(179, 146, 240, 0.2)" 
-                    }}
-                    whileTap={{ scale: 0.98 }}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                  >
-                    <span className="option-label">{option.label}</span>
-                    {option.hint && <div className="option-hint">{option.hint}</div>}
-                  </motion.button>
-                ))}
+                {message.multiSelect ? (
+                  // Multi-select options with checkboxes
+                  <>
+                    <div className="text-sm text-neutral-500 mb-1">Select all that apply:</div>
+                    {message.options.map((option) => (
+                      <motion.div
+                        key={option.value}
+                        className={`multi-select-option ${option.selected ? 'selected' : ''}`}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                        onClick={() => handleOptionSelect(option.value, message.id)}
+                      >
+                        <div className="checkbox-container">
+                          <input 
+                            type="checkbox" 
+                            checked={option.selected || false}
+                            readOnly 
+                            className="checkbox-input"
+                          />
+                          <div className={`custom-checkbox ${option.selected ? 'checked' : ''}`}>
+                            {option.selected && (
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3">
+                                <path fillRule="evenodd" d="M19.916 4.626a.75.75 0 01.208 1.04l-9 13.5a.75.75 0 01-1.154.114l-6-6a.75.75 0 011.06-1.06l5.353 5.353 8.493-12.739a.75.75 0 011.04-.208z" clipRule="evenodd" />
+                              </svg>
+                            )}
+                          </div>
+                        </div>
+                        <div className="option-content">
+                          <span className="option-label">{option.label}</span>
+                          {option.hint && <div className="option-hint">{option.hint}</div>}
+                        </div>
+                      </motion.div>
+                    ))}
+                    
+                    {/* Continue button for multi-select */}
+                    <motion.button
+                      onClick={() => handleMultiSelectSubmit(message.id)}
+                      disabled={isSubmitting || !selectedOptions[message.id] || 
+                                selectedOptions[message.id].size === 0}
+                      className={`continue-button ${
+                        isSubmitting || !selectedOptions[message.id] || 
+                        selectedOptions[message.id].size === 0 ? 'disabled' : ''
+                      }`}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.97 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 25, delay: 0.2 }}
+                    >
+                      {isSubmitting ? 'Processing...' : 'Continue'}
+                    </motion.button>
+                  </>
+                ) : (
+                  // Single-select options as before
+                  message.options.map((option) => (
+                    <motion.button
+                      key={option.value}
+                      onClick={() => handleOptionSelect(option.value, message.id)}
+                      className="option-button hover:scale-105 transition-transform"
+                      whileHover={{ 
+                        scale: 1.05, 
+                        boxShadow: "0 10px 15px -3px rgba(179, 146, 240, 0.2)" 
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                    >
+                      <span className="option-label">{option.label}</span>
+                      {option.hint && <div className="option-hint">{option.hint}</div>}
+                    </motion.button>
+                  ))
+                )}
               </AnimatePresence>
             </motion.div>
           )}
@@ -733,7 +887,7 @@ export default function ChatAssessmentEnhanced() {
                         onClick={() => handleOptionSelect("start", "welcome")}
                         className="option-button hover:scale-105 transition-transform"
                       >
-                        <span className="option-label">Let&apos;s get started</span>
+                        <span className="option-label">Get started</span>
                       </button>
                       <button
                         onClick={() => handleOptionSelect("more-info", "welcome")}

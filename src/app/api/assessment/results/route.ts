@@ -1,5 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase, isSupabaseConfigured } from '@/lib/supabase'
+import OpenAI from 'openai'
+
+// Initialize OpenAI client
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+// Check if OpenAI is configured
+function isOpenAIConfigured() {
+  return !!process.env.OPENAI_API_KEY;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,9 +27,27 @@ export async function GET(request: NextRequest) {
     
     console.log(`Fetching assessment data for session ID: ${sessionId}`)
     
+    // For development mode, provide a mock response when in localhost
+    const hostname = url.hostname;
+    const isDevelopment = hostname === 'localhost' || hostname === '127.0.0.1';
+    
     // Check if Supabase is configured
     if (!isSupabaseConfigured()) {
-      console.warn('Supabase not configured. Cannot fetch assessment data.')
+      console.warn('Supabase not configured. Providing mock data for development.');
+      
+      if (isDevelopment) {
+        // Return mock data for development
+        const mockAssessment = createMockAssessment(sessionId);
+        const mockRecommendations = await generateRecommendations(mockAssessment);
+        
+        return NextResponse.json({
+          success: true,
+          assessment: mockAssessment,
+          recommendations: mockRecommendations,
+          note: "Using mock data because database is not configured"
+        });
+      }
+      
       return NextResponse.json(
         { success: false, message: 'Database connection not configured' },
         { status: 500 }
@@ -37,6 +66,20 @@ export async function GET(request: NextRequest) {
       
       // If not found, return a specific error
       if (assessmentError.code === 'PGRST116') {
+        // If in development, return mock data instead of error
+        if (isDevelopment) {
+          console.log('Assessment not found, returning mock data for development');
+          const mockAssessment = createMockAssessment(sessionId);
+          const mockRecommendations = await generateRecommendations(mockAssessment);
+          
+          return NextResponse.json({
+            success: true,
+            assessment: mockAssessment,
+            recommendations: mockRecommendations,
+            note: "Using mock data because actual assessment not found"
+          });
+        }
+        
         return NextResponse.json(
           { success: false, message: 'Assessment not found' },
           { status: 404 }
@@ -50,14 +93,44 @@ export async function GET(request: NextRequest) {
     }
     
     if (!assessment) {
+      // If in development, return mock data instead of error
+      if (isDevelopment) {
+        console.log('Assessment not found, returning mock data for development');
+        const mockAssessment = createMockAssessment(sessionId);
+        const mockRecommendations = await generateRecommendations(mockAssessment);
+        
+        return NextResponse.json({
+          success: true,
+          assessment: mockAssessment,
+          recommendations: mockRecommendations,
+          note: "Using mock data because actual assessment not found"
+        });
+      }
+      
       return NextResponse.json(
         { success: false, message: 'Assessment not found' },
         { status: 404 }
       )
     }
     
+    // Convert the assessment to a user-friendly format
+    const assessmentData = {
+      id: assessment.id,
+      sessionId: assessment.session_id,
+      companyName: assessment.company_name,
+      industry: assessment.industry,
+      companySize: assessment.company_size,
+      region: assessment.region,
+      dataAvailability: assessment.data_availability,
+      techInfrastructure: assessment.tech_infrastructure,
+      aiExperience: assessment.ai_experience,
+      primaryGoals: assessment.primary_goals,
+      businessChallenges: assessment.business_challenges,
+      createdAt: assessment.created_at,
+    };
+    
     // Fetch any recommendations linked to this assessment
-    const { data: recommendations, error: recommendationsError } = await supabase
+    const { data: existingRecommendations, error: recommendationsError } = await supabase
       .from('recommendations')
       .select('*')
       .eq('assessment_id', assessment.id)
@@ -68,28 +141,50 @@ export async function GET(request: NextRequest) {
       // Continue even if recommendations fetch fails
     }
     
-    // Generate mock recommendations if none exist in the database
-    const finalRecommendations = recommendations && recommendations.length > 0 
-      ? recommendations 
-      : generateMockRecommendations(assessment);
+    // Generate recommendations using OpenAI if none exist in the database
+    let finalRecommendations;
+    if (existingRecommendations && existingRecommendations.length > 0) {
+      finalRecommendations = existingRecommendations;
+    } else {
+      finalRecommendations = await generateRecommendations(assessmentData);
+      
+      // Save generated recommendations to database if possible
+      if (isSupabaseConfigured() && finalRecommendations.length > 0) {
+        try {
+          // Prepare data for insertion
+          const recommendationsToInsert = finalRecommendations.map((rec: any, index: number) => ({
+            assessment_id: assessment.id,
+            title: rec.title,
+            complexity: rec.complexity,
+            impact: rec.impact,
+            timeline: rec.timeline,
+            description: rec.description,
+            benefits: rec.benefits,
+            considerations: rec.considerations,
+            sort_order: index + 1,
+            created_at: new Date().toISOString()
+          }));
+          
+          // Insert recommendations into the database
+          const { error: insertError } = await supabase
+            .from('recommendations')
+            .insert(recommendationsToInsert);
+            
+          if (insertError) {
+            console.error('Error saving recommendations to database:', insertError);
+          } else {
+            console.log('Successfully saved recommendations to database');
+          }
+        } catch (error) {
+          console.error('Failed to save recommendations:', error);
+        }
+      }
+    }
     
     // Return the assessment data and recommendations
     return NextResponse.json({
       success: true,
-      assessment: {
-        id: assessment.id,
-        sessionId: assessment.session_id,
-        companyName: assessment.company_name,
-        industry: assessment.industry,
-        companySize: assessment.company_size,
-        region: assessment.region,
-        dataAvailability: assessment.data_availability,
-        techInfrastructure: assessment.tech_infrastructure,
-        aiExperience: assessment.ai_experience,
-        primaryGoals: assessment.primary_goals,
-        businessChallenges: assessment.business_challenges,
-        createdAt: assessment.created_at,
-      },
+      assessment: assessmentData,
       recommendations: finalRecommendations
     })
     
@@ -102,6 +197,194 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+// Create a mock assessment for development
+function createMockAssessment(sessionId: string) {
+  return {
+    id: 1,
+    sessionId: sessionId,
+    companyName: "Demo Company",
+    industry: "technology",
+    companySize: "51-200",
+    region: "uae",
+    dataAvailability: "structured",
+    techInfrastructure: "cloud",
+    aiExperience: "beginners",
+    primaryGoals: "efficiency",
+    businessChallenges: "Looking to improve operational efficiency and customer experience",
+    createdAt: new Date().toISOString()
+  };
+}
+
+// Function to generate recommendations using OpenAI
+async function generateRecommendations(assessment: any) {
+  // Check if OpenAI is configured
+  if (!isOpenAIConfigured()) {
+    console.warn('OpenAI not configured. Using static mock recommendations.');
+    return generateMockRecommendations(assessment);
+  }
+  
+  try {
+    console.log('Generating AI recommendations based on assessment data');
+    
+    // Format assessment data for OpenAI prompt
+    const industryLabel = getIndustryLabel(assessment.industry);
+    const companySizeLabel = getCompanySizeLabel(assessment.companySize);
+    const regionLabel = getRegionLabel(assessment.region);
+    const dataAvailabilityLabel = getDataAvailabilityLabel(assessment.dataAvailability);
+    const techInfrastructureLabel = getTechInfrastructureLabel(assessment.techInfrastructure);
+    const aiExperienceLabel = getAIExperienceLabel(assessment.aiExperience);
+    const primaryGoalsLabel = getPrimaryGoalsLabel(assessment.primaryGoals);
+    
+    const prompt = `Generate three personalized AI recommendations for a company with the following profile:
+
+Company Name: ${assessment.companyName}
+Industry: ${industryLabel}
+Company Size: ${companySizeLabel}
+Region: ${regionLabel}
+Data Readiness: ${dataAvailabilityLabel}
+Tech Infrastructure: ${techInfrastructureLabel}
+AI Experience: ${aiExperienceLabel}
+Primary Goals: ${primaryGoalsLabel}
+Business Challenges: ${assessment.businessChallenges}
+
+For each recommendation, provide:
+1. A concise title
+2. Complexity level (Low, Medium, High)
+3. Business impact (Low, Medium, High)
+4. Implementation timeline (e.g., "2-4 Months")
+5. A brief description (2-3 sentences)
+6. 3-4 specific benefits with quantified outcomes where possible
+7. 2-3 considerations for implementation
+
+Format the response as a JSON array with objects containing: title, complexity, impact, timeline, description, benefits (array), and considerations (array).
+`;
+
+    // Call OpenAI API
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { 
+          role: "system", 
+          content: "You are an AI strategy consultant specializing in helping businesses implement AI solutions. Provide specific, actionable recommendations tailored to the company's industry, size, and goals." 
+        },
+        { role: "user", content: prompt }
+      ],
+      temperature: 0.7,
+      response_format: { type: "json_object" }
+    });
+    
+    const responseContent = response.choices[0].message.content;
+    if (!responseContent) {
+      throw new Error('Empty response from OpenAI');
+    }
+    
+    // Parse the JSON response
+    const parsedResponse = JSON.parse(responseContent);
+    
+    if (!parsedResponse.recommendations || !Array.isArray(parsedResponse.recommendations)) {
+      throw new Error('Invalid response format from OpenAI');
+    }
+    
+    return parsedResponse.recommendations;
+  } catch (error) {
+    console.error('Error generating recommendations with OpenAI:', error);
+    // Fall back to mock recommendations if OpenAI fails
+    return generateMockRecommendations(assessment);
+  }
+}
+
+// Helper functions to convert codes to human-readable labels
+function getIndustryLabel(industry: string) {
+  const industries: {[key: string]: string} = {
+    'healthcare': 'Healthcare',
+    'finance': 'Finance/Banking',
+    'retail': 'Retail/E-commerce',
+    'manufacturing': 'Manufacturing',
+    'technology': 'Technology',
+    'education': 'Education',
+    'government': 'Government',
+    'energy': 'Energy/Utilities',
+    'transportation': 'Transportation',
+    'other': 'Other'
+  };
+  return industries[industry] || industry;
+}
+
+function getCompanySizeLabel(size: string) {
+  const sizes: {[key: string]: string} = {
+    '1-10': '1-10 employees',
+    '11-50': '11-50 employees',
+    '51-200': '51-200 employees',
+    '201-1000': '201-1000 employees',
+    '1000+': '1000+ employees'
+  };
+  return sizes[size] || size;
+}
+
+function getRegionLabel(region: string) {
+  const regions: {[key: string]: string} = {
+    'uae': 'UAE',
+    'gcc': 'Other GCC Countries',
+    'mena': 'MENA Region',
+    'global': 'Global'
+  };
+  return regions[region] || region;
+}
+
+function getDataAvailabilityLabel(data: string) {
+  const dataOptions: {[key: string]: string} = {
+    'organized': 'Well-organized data',
+    'some-organized': 'Some organized data',
+    'unstructured': 'Mostly unstructured data',
+    'limited': 'Limited data available',
+    'unknown': 'Not specified'
+  };
+  return dataOptions[data] || data;
+}
+
+function getTechInfrastructureLabel(tech: string | string[]) {
+  const techs: {[key: string]: string} = {
+    'cloud': 'Cloud-based',
+    'on-premise': 'On-premise',
+    'hybrid': 'Hybrid cloud/on-premise',
+    'limited': 'Limited infrastructure',
+    'unknown': 'Not specified'
+  };
+  
+  if (Array.isArray(tech)) {
+    return tech.map(t => techs[t] || t).join(', ');
+  }
+  
+  return techs[tech] || tech;
+}
+
+function getAIExperienceLabel(experience: string) {
+  const experiences: {[key: string]: string} = {
+    'extensive': 'Extensive experience',
+    'moderate': 'Moderate experience',
+    'beginners': 'Beginners',
+    'none': 'No experience with AI'
+  };
+  return experiences[experience] || experience;
+}
+
+function getPrimaryGoalsLabel(goals: string | string[]) {
+  const goalOptions: {[key: string]: string} = {
+    'efficiency': 'Improving operational efficiency',
+    'customer': 'Enhancing customer experience',
+    'products': 'Developing new products/services',
+    'decision': 'Improving decision making',
+    'costs': 'Reducing costs',
+    'exploring': 'Exploring AI capabilities'
+  };
+  
+  if (Array.isArray(goals)) {
+    return goals.map(g => goalOptions[g] || g).join(', ');
+  }
+  
+  return goalOptions[goals] || goals;
 }
 
 // Helper function to generate mock recommendations based on assessment data

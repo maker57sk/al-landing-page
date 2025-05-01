@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "setup-supabase": "node setup-supabase.js",
-    "test-supabase": "node test-supabase.js"
+    "test-supabase": "node test-supabase.js",
+    "setup-openai": "node setup-openai.js"
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
@@ -33,6 +34,7 @@
     "lucide-react": "^0.503.0",
     "motion": "^12.9.2",
     "next": "^14.0.4",
+    "openai": "^4.96.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-hot-toast": "^2.5.2",

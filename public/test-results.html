@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Assessment Results</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+    .card {
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .button {
+      background-color: #0070f3;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .button.secondary {
+      background-color: #666;
+    }
+    input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test Assessment Results Page</h1>
+  
+  <div class="card">
+    <h2>Access Results with Test Session ID</h2>
+    <p>This tool helps you test the Assessment Results page by providing a test session ID.</p>
+    
+    <label for="session-id">Session ID:</label>
+    <input type="text" id="session-id" value="test-session-123" />
+    
+    <div class="button-group">
+      <a href="#" class="button" id="results-link">Go to Results Page</a>
+      <button class="button secondary" id="store-session">Store in Session Storage</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Current Status</h2>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sessionIdInput = document.getElementById('session-id');
+      const resultsLink = document.getElementById('results-link');
+      const storeButton = document.getElementById('store-session');
+      const statusDiv = document.getElementById('status');
+      
+      // Update status
+      function updateStatus() {
+        const storedId = sessionStorage.getItem('assessmentSessionId');
+        statusDiv.innerHTML = `
+          <p><strong>Current sessionStorage:</strong> ${storedId ? storedId : 'No session ID stored'}</p>
+          <p><strong>Current hostname:</strong> ${window.location.hostname}</p>
+        `;
+      }
+      
+      // Update link
+      function updateLink() {
+        const sessionId = sessionIdInput.value.trim();
+        resultsLink.href = `/assessment/results?session=${sessionId}`;
+      }
+      
+      // Store in session storage
+      storeButton.addEventListener('click', () => {
+        const sessionId = sessionIdInput.value.trim();
+        if (sessionId) {
+          sessionStorage.setItem('assessmentSessionId', sessionId);
+          updateStatus();
+          alert(`Session ID "${sessionId}" stored in sessionStorage`);
+        }
+      });
+      
+      // Update on input change
+      sessionIdInput.addEventListener('input', updateLink);
+      
+      // Initial updates
+      updateLink();
+      updateStatus();
+    });
+  </script>
+</body>
+</html> 

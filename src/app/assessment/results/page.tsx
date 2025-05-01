@@ -103,18 +103,36 @@ export default function AssessmentResults() {
   // Move fetchAssessmentData outside useEffect for retry
   async function fetchAssessmentData() {
     try {
-      // Get sessionId from sessionStorage
-      const sessionId = sessionStorage.getItem('assessmentSessionId')
+      // Try to get sessionId from URL first, then from sessionStorage
+      let sessionId: string | null = null;
+      
+      // Check URL for sessionId
+      if (typeof window !== 'undefined') {
+        const urlParams = new URLSearchParams(window.location.search);
+        sessionId = urlParams.get('session');
+        console.log('Looking for session ID in URL:', sessionId);
+      }
+      
+      // If not in URL, try sessionStorage
+      if (!sessionId) {
+        sessionId = sessionStorage.getItem('assessmentSessionId');
+        console.log('Looking for session ID in sessionStorage:', sessionId);
+      }
       
       if (!sessionId) {
-        setError('Your session has expired or is invalid. Please restart the assessment.')
-        setLoading(false)
-        return
+        console.error('No session ID found in URL or sessionStorage');
+        setError('Your session has expired or is invalid. Please restart the assessment.');
+        setLoading(false);
+        return;
       }
+      
+      console.log('Using session ID for fetching results:', sessionId);
       
       // First try to fetch from our API endpoint
       try {
-        const response = await fetch(`/api/assessment/results?sessionId=${sessionId}`)
+        const apiUrl = `/api/assessment/results?sessionId=${sessionId}`;
+        console.log('Fetching from API endpoint:', apiUrl);
+        const response = await fetch(apiUrl);
         
         if (response.ok) {
           const data = await response.json()
@@ -315,7 +333,7 @@ export default function AssessmentResults() {
   }
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute bypassInDevelopment={true}>
       <>
         <PageIntro eyebrow="Your Free Assessment Results" title="Your AI Implementation Opportunities">
           <p>

@@ -94,6 +94,24 @@ If you're having issues with Supabase data not appearing in your tables:
    npm run dev
    ```
 
+## OpenAI Integration
+
+This project now integrates with OpenAI to generate personalized AI recommendations based on assessment data.
+
+### Setting up OpenAI
+
+1. Get an API key from [OpenAI's platform](https://platform.openai.com/)
+
+2. Add your OpenAI API key to your `.env.local` file:
+   ```bash
+   # OpenAI Configuration
+   OPENAI_API_KEY=your_openai_api_key_here
+   ```
+
+3. Restart your development server for the changes to take effect
+
+For more details on the OpenAI integration, see the [OpenAI Setup Documentation](./docs/OPENAI_SETUP.md).
+
 ## Customizing
 
 You can start editing this template by modifying the files in the `/src` folder. The site will auto-update as you edit these files.

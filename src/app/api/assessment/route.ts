@@ -33,19 +33,20 @@ export async function POST(request: NextRequest) {
     
     console.log('Generated session ID:', sessionId)
     
-    // Check if Supabase is configured
+    // For local development without Supabase
     if (!isSupabaseConfigured()) {
-      console.warn('Supabase not configured. Check your environment variables:')
-      console.warn('NEXT_PUBLIC_SUPABASE_URL:', process.env.NEXT_PUBLIC_SUPABASE_URL ? 'Set' : 'Missing')
-      console.warn('NEXT_PUBLIC_SUPABASE_ANON_KEY:', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'Set' : 'Missing')
+      console.warn('Supabase not configured. Using mock response for development.');
       
-      // Return success with warning for development
+      const mockSessionId = `test-${Date.now()}`;
+      
       return NextResponse.json({
         success: true,
-        warning: 'Database not configured, but continuing with assessment',
-        message: 'Assessment data received',
-        sessionId: sessionId
-      })
+        message: 'Assessment data received (DEVELOPMENT MODE)',
+        sessionId: mockSessionId,
+        warning: 'Results are using test data as database is not configured',
+        timestamp: new Date().toISOString(),
+        note: 'The results will be generated with OpenAI if configured, otherwise using default recommendations',
+      });
     }
     
     // Create data object for better debugging
