@@ -503,7 +503,17 @@ export default function ChatAssessmentEnhanced() {
         }),
       })
 
-      let responseData;
+      // Define response data interface
+      interface ResponseData {
+        success: boolean;
+        message: string;
+        sessionId: string;
+        warning?: string;
+        error?: any;
+        timestamp?: string;
+      }
+
+      let responseData: ResponseData;
       try {
         responseData = await response.json();
       } catch (e) {
