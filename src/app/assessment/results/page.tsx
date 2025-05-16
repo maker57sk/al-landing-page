@@ -369,7 +369,7 @@ export default function AssessmentResults() {
               <ul className="list-disc pl-5 text-left mt-2">
                 <li>Your internet connection</li>
                 <li>Database connection settings are correctly configured</li>
-                <li>The assessment session hasn't expired</li>
+                <li>The assessment session hasn&apos;t expired</li>
               </ul>
             </div>
           </div>
