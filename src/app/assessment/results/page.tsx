@@ -30,6 +30,101 @@ interface RoadmapPhase {
   tasks: string[];
 }
 
+// Function to save recommendations to Supabase
+async function saveRecommendationsToSupabase(
+  sessionId: string,
+  assessmentId: string,
+  recommendations: Recommendation[]
+) {
+  if (!isSupabaseConfigured()) {
+    console.error('Supabase not configured, skipping recommendation save')
+    return false
+  }
+  
+  try {
+    // First, check if recommendations already exist for this assessment
+    const { data: existingRecs } = await supabase
+      .from('ai_recommendation')
+      .select('id')
+      .eq('assessment_id', assessmentId)
+    
+    if (existingRecs && existingRecs.length > 0) {
+      console.log('Recommendations already exist for this assessment, skipping save')
+      return true
+    }
+    
+    // Prepare data for insertion - don't include sort_order which isn't in our schema
+    const recommendationsData = recommendations.map(rec => ({
+      assessment_id: assessmentId,
+      session_id: sessionId,
+      title: rec.title,
+      complexity: rec.complexity,
+      impact: rec.impact,
+      timeline: rec.timeline,
+      description: rec.description,
+      benefits: JSON.stringify(rec.benefits),
+      considerations: JSON.stringify(rec.considerations)
+    }))
+    
+    // Insert recommendations
+    const { error } = await supabase
+      .from('ai_recommendation')
+      .insert(recommendationsData)
+    
+    if (error) {
+      console.error('Error saving recommendations:', error)
+      return false
+    }
+    
+    console.log('Recommendations saved successfully')
+    return true
+  } catch (error) {
+    console.error('Error saving recommendations:', error)
+    return false
+  }
+}
+
+// Function to fetch recommendations from Supabase
+async function fetchRecommendationsFromSupabase(assessmentId: string): Promise<Recommendation[] | null> {
+  if (!isSupabaseConfigured()) {
+    console.error('Supabase not configured, skipping recommendation fetch')
+    return null
+  }
+  
+  try {
+    const { data, error } = await supabase
+      .from('ai_recommendation')
+      .select('*')
+      .eq('assessment_id', assessmentId)
+    
+    if (error) {
+      console.error('Error fetching recommendations:', error)
+      return null
+    }
+    
+    if (!data || data.length === 0) {
+      console.log('No recommendations found for this assessment')
+      return null
+    }
+    
+    // Convert the data format
+    const recommendations: Recommendation[] = data.map(rec => ({
+      title: rec.title,
+      complexity: rec.complexity as ComplexityLevel,
+      impact: rec.impact as ImpactLevel,
+      timeline: rec.timeline,
+      description: rec.description,
+      benefits: typeof rec.benefits === 'string' ? JSON.parse(rec.benefits) : rec.benefits,
+      considerations: typeof rec.considerations === 'string' ? JSON.parse(rec.considerations) : rec.considerations
+    }))
+    
+    return recommendations
+  } catch (error) {
+    console.error('Error fetching recommendations:', error)
+    return null
+  }
+}
+
 export default function AssessmentResults() {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('recommendations')
@@ -145,6 +240,7 @@ export default function AssessmentResults() {
       
       // Track if data was successfully fetched
       let dataFetched = false;
+      let assessmentId = '';
       
       // First try to fetch from our API endpoint
       try {
@@ -156,6 +252,7 @@ export default function AssessmentResults() {
           const data = await response.json()
           if (data.success && data.assessment) {
             setAssessmentData(data.assessment)
+            assessmentId = data.assessment.id
             // If we have recommendations, use them instead of the mock data
             if (data.recommendations && data.recommendations.length > 0) {
               setRecommendations(data.recommendations)
@@ -199,7 +296,7 @@ export default function AssessmentResults() {
           if (error) {
             console.error('Error fetching assessment data from Supabase:', error)
           } else if (data) {
-            setAssessmentData({
+            const formattedAssessment = {
               id: data.id,
               sessionId: data.session_id,
               companyName: data.company_name,
@@ -211,9 +308,25 @@ export default function AssessmentResults() {
               aiExperience: data.ai_experience,
               primaryGoals: data.primary_goals,
               businessChallenges: data.business_challenges
-            })
+            }
+            
+            setAssessmentData(formattedAssessment)
+            assessmentId = data.id
             console.log('Assessment data retrieved directly from Supabase:', data)
             dataFetched = true;
+            
+            // Try to fetch recommendations for this assessment
+            const storedRecommendations = await fetchRecommendationsFromSupabase(data.id)
+            if (storedRecommendations && storedRecommendations.length > 0) {
+              console.log('Retrieved recommendations from database:', storedRecommendations)
+              setRecommendations(storedRecommendations)
+            } else {
+              // If no recommendations in the database, save the default ones
+              console.log('No stored recommendations found, saving default recommendations')
+              if (sessionId) {
+                saveRecommendationsToSupabase(sessionId, data.id, recommendations)
+              }
+            }
           }
         } catch (supabaseError) {
           console.error('Supabase fetch error:', supabaseError);
@@ -331,6 +444,21 @@ export default function AssessmentResults() {
     }
   }
 
+  // Add a helper function to ensure benefits and considerations are arrays
+  const ensureArray = (possibleArray: any): any[] => {
+    if (!possibleArray) return [];
+    if (Array.isArray(possibleArray)) return possibleArray;
+    if (typeof possibleArray === 'string') {
+      try {
+        const parsed = JSON.parse(possibleArray);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  };
+
   if (loading) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-white">
@@ -387,13 +515,46 @@ export default function AssessmentResults() {
             opportunities tailored to your specific needs. Each recommendation includes 
             expected benefits, implementation complexity, and estimated timeline.
           </p>
-          <div className="mt-6 flex justify-center">
+          <div className="mt-6 flex justify-center gap-4">
             <div className="bg-green-50 rounded-full px-4 py-2 flex items-center">
               <svg className="h-5 w-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
               <span className="text-green-700 font-medium">Assessment complete! Your personalized AI roadmap is ready.</span>
             </div>
+            
+            <button
+              onClick={async () => {
+                try {
+                  if (!assessmentData?.id || !assessmentData?.sessionId) {
+                    alert('Cannot save: Missing assessment information.');
+                    return;
+                  }
+                  
+                  console.log('Saving recommendations...');
+                  const result = await saveRecommendationsToSupabase(
+                    assessmentData.sessionId,
+                    assessmentData.id,
+                    recommendations
+                  );
+                  
+                  if (result) {
+                    alert('Recommendations saved successfully!');
+                  } else {
+                    alert('Failed to save recommendations. Please try again.');
+                  }
+                } catch (error) {
+                  console.error('Error saving recommendations:', error);
+                  alert(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+                }
+              }}
+              className="bg-blue-50 hover:bg-blue-100 rounded-full px-4 py-2 flex items-center transition-colors"
+            >
+              <svg className="h-5 w-5 text-blue-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M5 4a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2V6a2 2 0 00-2-2h-1.5l-1.2-1.6c-.4-.5-1-.8-1.7-.8h-2.2c-.7 0-1.3.3-1.7.8L5.8 4H5zm5 10a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+              </svg>
+              <span className="text-blue-700 font-medium">Save Recommendations</span>
+            </button>
           </div>
         </PageIntro>
 
@@ -499,7 +660,7 @@ export default function AssessmentResults() {
                             <h4 className="text-base font-semibold">Expected Benefits</h4>
                             <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
                               {recommendations.length > 0 && recommendations[activeRecommendation]
-                                ? recommendations[activeRecommendation].benefits.map((benefit, index) => (
+                                ? ensureArray(recommendations[activeRecommendation].benefits).map((benefit, index) => (
                                     <li key={index}>{benefit}</li>
                                   ))
                                 : <li>Loading benefits...</li>}
@@ -510,7 +671,7 @@ export default function AssessmentResults() {
                             <h4 className="text-base font-semibold">Implementation Considerations</h4>
                             <ul className="mt-1 text-sm text-neutral-600 list-disc pl-5 space-y-1">
                               {recommendations.length > 0 && recommendations[activeRecommendation]
-                                ? recommendations[activeRecommendation].considerations.map((consideration, index) => (
+                                ? ensureArray(recommendations[activeRecommendation].considerations).map((consideration, index) => (
                                     <li key={index}>{consideration}</li>
                                   ))
                                 : <li>Loading considerations...</li>}

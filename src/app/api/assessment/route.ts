@@ -9,11 +9,17 @@ export async function POST(request: NextRequest) {
     // Parse the request body
     const formData = await request.json()
     
+    // Enhanced logging at the start of the request
+    console.log('===== ASSESSMENT SUBMISSION =====')
+    console.log('Timestamp:', new Date().toISOString())
+    console.log('Session ID:', sessionId)
+    
     // Validate required fields
     const requiredFields = ['company-name', 'industry', 'company-size', 'region'];
     const missingFields = requiredFields.filter(field => !formData[field]);
     
     if (missingFields.length > 0) {
+      console.error('Missing required fields:', missingFields);
       return NextResponse.json(
         { 
           success: false, 
@@ -49,26 +55,35 @@ export async function POST(request: NextRequest) {
       });
     }
     
+    // Process multi-select fields consistently
+    const processMultiSelectField = (field: string) => {
+      const value = formData[field];
+      if (!value) return '';
+      if (Array.isArray(value)) return value.join(',');
+      if (typeof value === 'string') return value;
+      return JSON.stringify(value); // Fallback
+    };
+    
     // Create data object for better debugging
     const assessmentData = { 
       session_id: sessionId,
-      company_name: formData['company-name'],
-      industry: formData['industry'],
-      company_size: formData['company-size'],
-      region: formData['region'],
-      data_availability: formData['data-availability'],
-      tech_infrastructure: formData['tech-infrastructure'],
-      ai_experience: formData['ai-experience'],
-      primary_goals: formData['primary-goals'],
-      business_challenges: formData['business-challenges'],
+      company_name: formData['company-name'] || '',
+      industry: formData['industry'] || '',
+      company_size: formData['company-size'] || '',
+      region: formData['region'] || '',
+      data_availability: formData['data-availability'] || '',
+      tech_infrastructure: processMultiSelectField('tech-infrastructure'),
+      ai_experience: formData['ai-experience'] || '',
+      primary_goals: processMultiSelectField('primary-goals'),
+      business_challenges: formData['business-challenges'] || '',
       form_data: formData, // Store the complete form data as JSON
-      // Note: submitted_at is causing issues, so we'll handle it differently
       processed: false
     }
     
     console.log('Assessment data to insert:', JSON.stringify(assessmentData, null, 2))
     
     try {
+      console.log('Attempting to insert data into Supabase...')
       // Store assessment data in Supabase
       const { data, error } = await supabase
         .from('assessments')

@@ -147,10 +147,9 @@ export async function GET(request: NextRequest) {
       
       // Fetch any recommendations linked to this assessment
       const { data: existingRecommendations, error: recommendationsError } = await supabase
-        .from('recommendations')
+        .from('ai_recommendation')
         .select('*')
         .eq('assessment_id', assessment.id)
-        .order('sort_order', { ascending: true })
         
       if (recommendationsError) {
         console.error('Error fetching recommendations:', recommendationsError.message, recommendationsError.code, recommendationsError.details)
@@ -160,7 +159,12 @@ export async function GET(request: NextRequest) {
       // Generate recommendations using OpenAI if none exist in the database
       let finalRecommendations;
       if (existingRecommendations && existingRecommendations.length > 0) {
-        finalRecommendations = existingRecommendations;
+        // Format the existing recommendations to ensure benefits and considerations are arrays
+        finalRecommendations = existingRecommendations.map((rec: any) => ({
+          ...rec,
+          benefits: typeof rec.benefits === 'string' ? JSON.parse(rec.benefits) : rec.benefits,
+          considerations: typeof rec.considerations === 'string' ? JSON.parse(rec.considerations) : rec.considerations
+        }));
         console.log('Using existing recommendations from database')
       } else {
         console.log('No recommendations found, generating new ones')
@@ -172,20 +176,20 @@ export async function GET(request: NextRequest) {
             // Prepare data for insertion
             const recommendationsToInsert = finalRecommendations.map((rec: any, index: number) => ({
               assessment_id: assessment.id,
+              session_id: assessment.session_id,
               title: rec.title,
               complexity: rec.complexity,
               impact: rec.impact,
               timeline: rec.timeline,
               description: rec.description,
-              benefits: rec.benefits,
-              considerations: rec.considerations,
-              sort_order: index + 1,
+              benefits: JSON.stringify(rec.benefits),
+              considerations: JSON.stringify(rec.considerations),
               created_at: new Date().toISOString()
             }));
             
             // Insert recommendations into the database
             const { error: insertError } = await supabase
-              .from('recommendations')
+              .from('ai_recommendation')
               .insert(recommendationsToInsert);
               
             if (insertError) {
@@ -259,7 +263,7 @@ async function generateRecommendations(assessment: any) {
     const aiExperienceLabel = getAIExperienceLabel(assessment.aiExperience);
     const primaryGoalsLabel = getPrimaryGoalsLabel(assessment.primaryGoals);
     
-    const prompt = `Generate three personalized AI recommendations for a company with the following profile:
+    const prompt = `Generate three distinct, highly-detailed AI implementation use cases as recommendations for a company with the following profile:
 
 Company Name: ${assessment.companyName}
 Industry: ${industryLabel}
@@ -271,16 +275,22 @@ AI Experience: ${aiExperienceLabel}
 Primary Goals: ${primaryGoalsLabel}
 Business Challenges: ${assessment.businessChallenges}
 
-For each recommendation, provide:
-1. A concise title
-2. Complexity level (Low, Medium, High)
-3. Business impact (Low, Medium, High)
-4. Implementation timeline (e.g., "2-4 Months")
-5. A brief description (2-3 sentences)
-6. 3-4 specific benefits with quantified outcomes where possible
-7. 2-3 considerations for implementation
+These 3 use cases should be notably different from each other and focus on different business areas or AI applications. Each use case should represent a specific, actionable AI implementation.
 
-Format the response as a JSON array with objects containing: title, complexity, impact, timeline, description, benefits (array), and considerations (array).
+For each use case recommendation, provide:
+1. A clear, specific title that describes the use case
+2. Complexity level (Low, Medium, High) with brief justification
+3. Business impact (Low, Medium, High) with expected ROI metrics
+4. Implementation timeline (e.g., "2-4 Months") with key milestones
+5. A comprehensive description (4-5 sentences) explaining the implementation approach
+6. 4-5 specific, quantified benefits with percentage improvements or financial impacts where possible
+7. 3-4 detailed considerations for implementation, including potential challenges
+8. Technical requirements for successful implementation
+9. Required AI capabilities and specific technologies recommended
+
+Format the response as a JSON object with a key called "recommendations" containing an array of 3 objects with the fields: title, complexity, impact, timeline, description, benefits (array), considerations (array), technicalRequirements (array), and aiCapabilities (array).
+
+Ensure the recommendations are highly specific to ${industryLabel} industry and ${assessment.companyName}'s unique challenges.
 `;
 
     // Call OpenAI API
@@ -289,12 +299,13 @@ Format the response as a JSON array with objects containing: title, complexity, 
       messages: [
         { 
           role: "system", 
-          content: "You are an AI strategy consultant specializing in helping businesses implement AI solutions. Provide specific, actionable recommendations tailored to the company's industry, size, and goals." 
+          content: "You are an elite AI strategy consultant specializing in helping businesses implement AI solutions. You excel at creating detailed, actionable implementation plans with specific metrics, timelines, and technical requirements. Your recommendations are highly personalized to each company's industry, size, goals, and technical capabilities." 
         },
         { role: "user", content: prompt }
       ],
       temperature: 0.7,
-      response_format: { type: "json_object" }
+      response_format: { type: "json_object" },
+      max_tokens: 2500
     });
     
     const responseContent = response.choices[0].message.content;
@@ -417,17 +428,31 @@ function generateMockRecommendations(assessment: any) {
       complexity: "Medium",
       impact: "High",
       timeline: "3-6 Months",
-      description: "Implement an AI-powered customer service assistant to handle routine inquiries, provide immediate responses, and escalate complex issues to human agents.",
+      description: "Implement an AI-powered customer service assistant to handle routine inquiries, provide immediate responses, and escalate complex issues to human agents. The system would be trained on company FAQs, product information, and historical support tickets to ensure accurate responses. Implementation would involve NLP training, integration with existing CRM systems, and a phased rollout starting with common inquiry types.",
       benefits: [
         "Reduce customer service response time by up to 80%",
         "Handle 60-70% of routine inquiries automatically",
+        "Decrease support costs by approximately 35% annually",
         "24/7 availability for customer support",
         "Free up human agents for complex customer needs"
       ],
       considerations: [
         "Integration with existing customer service platforms",
         "Training on company-specific knowledge and policies",
-        "Multi-language support for regional operations"
+        "Multi-language support for regional operations",
+        "Change management for customer service team adoption"
+      ],
+      technicalRequirements: [
+        "Natural Language Processing capabilities",
+        "API integration with existing CRM and ticketing systems",
+        "Cloud infrastructure for scalability",
+        "Knowledge base management system"
+      ],
+      aiCapabilities: [
+        "Intent recognition and entity extraction",
+        "Sentiment analysis for customer satisfaction monitoring",
+        "Machine learning for continuous improvement of responses",
+        "Multilingual language understanding"
       ],
       sort_order: 1
     },
@@ -436,36 +461,64 @@ function generateMockRecommendations(assessment: any) {
       complexity: "High",
       impact: "High",
       timeline: "6-9 Months",
-      description: "Implement AI-driven predictive analytics to optimize business operations, improve forecasting, and enable data-driven decision making.",
+      description: "Implement AI-driven predictive analytics to optimize business operations, improve forecasting, and enable data-driven decision making. The solution would integrate multiple data sources across the organization to create a unified analytics platform with real-time dashboards, automated reporting, and predictive models for key business metrics. A phased implementation would begin with the most critical business KPIs before expanding to more specialized areas.",
       benefits: [
-        "Improve forecast accuracy by 25-40%",
-        "Identify business opportunities and risks earlier",
-        "Optimize resource allocation and planning",
-        "Enable proactive instead of reactive decision making"
+        "Improve forecast accuracy by 25-40% for key business metrics",
+        "Identify business opportunities and risks 2-3 months earlier than current methods",
+        "Optimize resource allocation and planning, reducing operational costs by 15-20%",
+        "Enable proactive instead of reactive decision making",
+        "Potential revenue increase of 10-15% through identified opportunities"
       ],
       considerations: [
-        "Data quality and availability assessment",
-        "Integration with existing business systems",
-        "Training and change management for staff"
+        "Data quality and availability assessment required before implementation",
+        "Integration with existing business systems and data sources",
+        "Training and change management for staff to adopt data-driven decision processes",
+        "Governance framework for data access and model management"
+      ],
+      technicalRequirements: [
+        "Data lake or warehouse architecture",
+        "ETL pipelines for data integration",
+        "Machine learning platform for model development and deployment",
+        "Business intelligence visualization tools"
+      ],
+      aiCapabilities: [
+        "Machine learning algorithms for time-series forecasting",
+        "Anomaly detection for early warning systems",
+        "Natural language generation for automated reporting",
+        "Reinforcement learning for optimization problems"
       ],
       sort_order: 2
     },
     {
-      title: "Document Processing Automation",
+      title: "Intelligent Document Processing System",
       complexity: "Medium",
       impact: "Medium",
       timeline: "2-4 Months",
-      description: "Implement AI-powered document processing to automate data extraction, classification, and routing of business documents like invoices, contracts, and forms.",
+      description: "Implement AI-powered document processing to automate data extraction, classification, and routing of business documents like invoices, contracts, and forms. The system would use computer vision and NLP to understand document layouts, extract key information, verify data accuracy, and integrate with workflow systems. The implementation would include custom models trained on company-specific document types and integration with existing document management systems.",
       benefits: [
-        "Reduce manual data entry by 80-90%",
-        "Process documents 10x faster",
-        "Improve data accuracy to over 95%",
-        "Accelerate business processes dependent on document processing"
+        "Reduce manual data entry by 85-95%, saving approximately 20-30 labor hours per week",
+        "Process documents 10x faster than manual methods",
+        "Improve data accuracy to over 98%, reducing errors and exception handling",
+        "Accelerate business processes dependent on document processing by 40-60%",
+        "Estimated cost savings of $100,000-$150,000 annually for mid-sized operations"
       ],
       considerations: [
-        "Document types and format standardization",
-        "Integration with document management systems",
-        "Training for different document layouts and languages"
+        "Document types and format standardization assessment",
+        "Integration with document management systems and downstream processes",
+        "Training for different document layouts and languages",
+        "Exception handling workflows for low-confidence results"
+      ],
+      technicalRequirements: [
+        "OCR and computer vision capabilities",
+        "Natural Language Processing for text understanding",
+        "Integration APIs for existing document management systems",
+        "Secure document storage and processing infrastructure"
+      ],
+      aiCapabilities: [
+        "Document classification and entity extraction",
+        "Layout analysis and form understanding",
+        "Data validation and error detection",
+        "Continuous learning from corrections and feedback"
       ],
       sort_order: 3
     }
@@ -476,18 +529,108 @@ function generateMockRecommendations(assessment: any) {
     switch(assessment.industry) {
       case 'finance':
         recommendations[0].title = "Financial Document Analysis AI";
-        recommendations[0].description = "Implement AI-powered document analysis for financial statements, reports, and regulatory documents.";
+        recommendations[0].description = "Implement AI-powered document analysis for financial statements, reports, and regulatory documents. The system would extract key financial data points, identify trends and anomalies, and assist with compliance verification. It would use specialized financial NLP models trained to understand industry terminology and document structures common in financial services.";
+        recommendations[0].aiCapabilities = [
+          "Financial document classification and understanding",
+          "Numerical data extraction and verification",
+          "Regulatory compliance checking",
+          "Financial risk identification"
+        ];
         break;
       case 'healthcare':
         recommendations[0].title = "Patient Data Analytics Platform";
-        recommendations[0].description = "Deploy AI analytics to improve patient outcomes, optimize care pathways, and enhance operational efficiency.";
+        recommendations[0].description = "Deploy AI analytics to improve patient outcomes, optimize care pathways, and enhance operational efficiency. The platform would integrate EHR data, medical imaging, and clinical notes to provide comprehensive patient insights, predict at-risk patients, and recommend personalized treatment plans. Implementation would adhere to strict healthcare data security regulations while enabling valuable clinical insights.";
+        recommendations[0].aiCapabilities = [
+          "Medical data interpretation and integration",
+          "Clinical outcome prediction",
+          "Treatment effectiveness analysis",
+          "Patient risk stratification"
+        ];
         break;
       case 'retail':
         recommendations[0].title = "Customer Behavior Prediction System";
-        recommendations[0].description = "Implement AI to analyze and predict customer behavior, personalize shopping experiences, and optimize inventory.";
+        recommendations[0].description = "Implement AI to analyze and predict customer behavior, personalize shopping experiences, and optimize inventory. The system would use purchase history, browsing patterns, and demographic data to create personalized recommendations, forecast demand, and inform merchandising decisions. Implementation would include real-time recommendation engines, inventory optimization, and customer segmentation analytics.";
+        recommendations[0].aiCapabilities = [
+          "Customer segmentation and targeting",
+          "Demand forecasting and trend detection",
+          "Personalized recommendation algorithms",
+          "Inventory optimization"
+        ];
         break;
     }
   }
   
   return recommendations;
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { sessionId, assessmentId, recommendations } = body;
+
+    if (!sessionId || !assessmentId || !recommendations || !Array.isArray(recommendations)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid request data' },
+        { status: 400 }
+      );
+    }
+
+    // Check if recommendations already exist
+    const { data: existingRecs, error: checkError } = await supabase
+      .from('ai_recommendation')
+      .select('id')
+      .eq('assessment_id', assessmentId);
+
+    if (checkError) {
+      console.error('Error checking existing recommendations:', checkError);
+      return NextResponse.json(
+        { success: false, error: 'Database error' },
+        { status: 500 }
+      );
+    }
+
+    if (existingRecs && existingRecs.length > 0) {
+      return NextResponse.json({
+        success: true,
+        message: 'Recommendations already exist for this assessment',
+      });
+    }
+
+    // Prepare data for insertion
+    const recommendationsData = recommendations.map(rec => ({
+      assessment_id: assessmentId,
+      session_id: sessionId,
+      title: rec.title,
+      complexity: rec.complexity,
+      impact: rec.impact,
+      timeline: rec.timeline,
+      description: rec.description,
+      benefits: JSON.stringify(rec.benefits),
+      considerations: JSON.stringify(rec.considerations)
+    }));
+
+    // Insert recommendations
+    const { error: insertError } = await supabase
+      .from('ai_recommendation')
+      .insert(recommendationsData);
+
+    if (insertError) {
+      console.error('Error saving recommendations:', insertError);
+      return NextResponse.json(
+        { success: false, error: 'Failed to save recommendations' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Recommendations saved successfully',
+    });
+  } catch (error) {
+    console.error('Unexpected error saving recommendations:', error);
+    return NextResponse.json(
+      { success: false, error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
 } 

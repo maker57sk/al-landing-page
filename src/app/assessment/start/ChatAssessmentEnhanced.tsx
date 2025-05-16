@@ -250,7 +250,26 @@ export default function ChatAssessmentEnhanced() {
 
   // Update form data
   const updateFormData = (field: keyof FormData, value: string | string[]) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
+    console.log(`Updating form data field "${field}" with value:`, value);
+    
+    // Special handling for multi-select fields
+    if (field === 'tech-infrastructure' || field === 'primary-goals') {
+      // Ensure value is always an array for these fields
+      const arrayValue = Array.isArray(value) ? value : [value];
+      console.log(`Formatted ${field} as array:`, arrayValue);
+      
+      setFormData(prev => ({
+        ...prev,
+        [field]: arrayValue
+      }));
+      return;
+    }
+    
+    // Normal handling for other fields
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   }
 
   // Handle text submission
@@ -466,43 +485,45 @@ export default function ChatAssessmentEnhanced() {
 
   // Submit selected options for multi-select questions
   const handleMultiSelectSubmit = async (questionId: string) => {
-    setIsSubmitting(true);
+    setIsSubmitting(true)
+    console.log('Multi-select submission for question:', questionId)
     
-    try {
-      const questionObj = questions.current.find(q => q.id === questionId);
-      if (!questionObj || !questionObj.field) return;
+    // Get the selected options for this question
+    const selectedOptionValues = selectedOptions[questionId] || new Set<string>()
+    console.log('Selected options:', Array.from(selectedOptionValues))
+    
+    // Convert Set to Array for storage
+    const selectedValuesArray = Array.from(selectedOptionValues)
+    
+    // Find the current question being answered
+    const currentQ = questions.current.find(q => q.id === questionId)
+    if (currentQ && currentQ.field) {
+      console.log(`Updating form data field ${currentQ.field} with multi-select values:`, selectedValuesArray)
       
-      // Convert Set to Array for selected values
-      const selectedValues = Array.from(selectedOptions[questionId] || []);
+      // Update form data with selected options
+      updateFormData(currentQ.field, selectedValuesArray)
       
-      // Don't proceed if nothing is selected
-      if (selectedValues.length === 0) {
-        setIsSubmitting(false);
-        return;
-      }
+      // Create user message showing their selection
+      const options = currentQ.options || []
+      const selectedLabels = options
+        .filter(opt => selectedOptionValues.has(opt.value))
+        .map(opt => opt.label)
+        .join(', ')
       
-      // Get selected option labels for display in chat
-      const selectedLabels = questionObj.options
-        ?.filter(opt => selectedValues.includes(opt.value))
-        .map(opt => opt.label);
-      
-      // Add user's selections to chat
+      // Add user message
       addMessage({
         id: `user-${Date.now()}`,
         role: 'user',
-        content: selectedLabels?.join(', ') || selectedValues.join(', ')
-      });
+        content: selectedLabels
+      })
       
-      // Update form data with array of selected values
-      updateFormData(questionObj.field, selectedValues);
-      
-      // Show next question
-      await showNextQuestion();
-    } catch (err) {
-      console.error('Error submitting multi-select:', err);
-    } finally {
-      setIsSubmitting(false);
+      // Prepare for next question
+      await showNextQuestion()
+    } else {
+      console.error('Could not find matching question or field for ID:', questionId)
     }
+    
+    setIsSubmitting(false)
   }
 
   // Show typing indicator and next question
@@ -581,80 +602,106 @@ export default function ChatAssessmentEnhanced() {
       const missingFields = requiredFields.filter(field => !formData[field as keyof FormData]);
       
       if (missingFields.length > 0) {
+        console.error('Missing required fields before submission:', missingFields);
         throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
       }
       
-      // Simulate API call with a delay
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      // Enhanced logging before submission
+      console.log('=== FORM SUBMISSION ===');
+      console.log('Form data to be submitted:', formData);
       
-      console.log('Submitting assessment data:', formData);
+      // Prepare the submission data
+      const submissionData = {
+        ...formData,
+        submitted_at: new Date().toISOString()
+      };
       
-      const response = await fetch('/api/assessment', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          submitted_at: new Date().toISOString(),
-        }),
-      })
-
-      // Define response data interface
-      interface ResponseData {
-        success: boolean;
-        message: string;
-        sessionId: string;
-        warning?: string;
-        error?: any;
-        timestamp?: string;
-      }
-
-      let responseData: ResponseData;
+      console.log('Making API request to /api/assessment');
+      
       try {
-        responseData = await response.json();
-      } catch (e) {
-        console.error('Error parsing response:', e);
-        throw new Error('Failed to parse server response');
-      }
-
-      // Check for failure response
-      if (!response.ok && !responseData.success) {
-        throw new Error(responseData.message || `Server responded with ${response.status}: ${response.statusText}`);
-      }
-      
-      // Check for required fields in response
-      if (!responseData.sessionId) {
-        throw new Error('No session ID returned from server');
-      }
-
-      // Store the session ID
-      sessionStorage.setItem('assessmentSessionId', responseData.sessionId);
-      
-      // Check for warnings in the response
-      if (responseData.warning) {
-        console.warn('Server warning:', responseData.warning);
-        // Add warning message
-        addMessage({
-          id: 'warning',
-          role: 'assistant',
-          content: `Note: ${responseData.warning}. Your assessment will continue, but we recommend contacting support if issues persist.`
+        const response = await fetch('/api/assessment', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(submissionData),
         });
+        
+        console.log('API response status:', response.status);
+        
+        // Check for HTTP errors
+        if (!response.ok) {
+          console.error('API response error:', response.status, response.statusText);
+          throw new Error(`Server responded with status: ${response.status}`);
+        }
+
+        // Define response data interface
+        interface ResponseData {
+          success: boolean;
+          message: string;
+          sessionId: string;
+          warning?: string;
+          error?: any;
+          timestamp?: string;
+        }
+
+        let responseData: ResponseData;
+        try {
+          responseData = await response.json();
+          console.log('API response data:', responseData);
+        } catch (e) {
+          console.error('Error parsing response:', e);
+          throw new Error('Failed to parse server response');
+        }
+
+        // Check for failure response
+        if (!responseData.success) {
+          console.error('API reported failure:', responseData);
+          throw new Error(responseData.message || `Server reported an error`);
+        }
+        
+        // Check for required fields in response
+        if (!responseData.sessionId) {
+          console.error('No session ID in response:', responseData);
+          throw new Error('No session ID returned from server');
+        }
+
+        // Store the session ID
+        sessionStorage.setItem('assessmentSessionId', responseData.sessionId);
+        console.log('Session ID saved:', responseData.sessionId);
+        
+        // Check for warnings in the response
+        if (responseData.warning) {
+          console.warn('Server warning:', responseData.warning);
+          // Add warning message
+          addMessage({
+            id: 'warning',
+            role: 'assistant',
+            content: `Note: ${responseData.warning}. Your assessment will continue, but we recommend contacting support if issues persist.`
+          });
+        }
+        
+        // Add success message
+        addMessage({
+          id: 'success',
+          role: 'assistant',
+          content: "Your assessment has been submitted successfully! We're preparing your personalized AI opportunities report."
+        })
+        
+        // Navigate to the results page after a brief delay
+        console.log('Preparing to redirect to results page...');
+        setTimeout(() => {
+          console.log('Redirecting to results page...');
+          router.push(`/assessment/results?session=${responseData.sessionId}`)
+        }, 2000)
+      } catch (fetchError) {
+        console.error('Fetch operation failed:', fetchError);
+        throw fetchError;
       }
-      
-      // Add success message
-      addMessage({
-        id: 'success',
-        role: 'assistant',
-        content: "Your assessment has been submitted successfully! We're preparing your personalized AI opportunities report."
-      })
-      
-      // Navigate to the results page after a brief delay
-      setTimeout(() => {
-        router.push(`/assessment/results?session=${responseData.sessionId}`)
-      }, 2000)
     } catch (err) {
-      console.error('Error submitting assessment:', err)
+      console.error('Error in submitAssessment:', err);
+      console.error('Error details:', err instanceof Error ? err.message : 'Unknown error type');
+      console.error('Form data at time of error:', formData);
       
       // Show a more helpful error message to the user
       addMessage({
