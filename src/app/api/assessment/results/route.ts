@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabase, isSupabaseConfigured } from '@/lib/supabase'
+import { supabase, isSupabaseConfigured, diagnoseSupabaseConfig } from '@/lib/supabase'
 import OpenAI from 'openai'
 
 // Initialize OpenAI client
@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
     const sessionId = url.searchParams.get('sessionId')
     
     if (!sessionId) {
+      console.error('Session ID is missing in request')
       return NextResponse.json(
         { success: false, message: 'Session ID is required' },
         { status: 400 }
@@ -33,9 +34,13 @@ export async function GET(request: NextRequest) {
     
     // Check if Supabase is configured
     if (!isSupabaseConfigured()) {
-      console.warn('Supabase not configured. Providing mock data for development.');
+      // Run diagnostics to get more detailed information
+      const diagnostics = diagnoseSupabaseConfig();
+      console.warn('Supabase not configured:', diagnostics.issues.join(', '));
+      console.warn('Recommendations:', diagnostics.recommendations.join(', '));
       
       if (isDevelopment) {
+        console.log('Using mock data for development since Supabase is not configured')
         // Return mock data for development
         const mockAssessment = createMockAssessment(sessionId);
         const mockRecommendations = await generateRecommendations(mockAssessment);
@@ -49,23 +54,59 @@ export async function GET(request: NextRequest) {
       }
       
       return NextResponse.json(
-        { success: false, message: 'Database connection not configured' },
+        { 
+          success: false, 
+          message: 'Database connection not configured. Please check environment variables.',
+          details: diagnostics.issues,
+          recommendations: diagnostics.recommendations
+        },
         { status: 500 }
       )
     }
     
+    console.log('Supabase is configured, attempting to fetch assessment data')
+    
     // Fetch assessment data from Supabase
-    const { data: assessment, error: assessmentError } = await supabase
-      .from('assessments')
-      .select('*')
-      .eq('session_id', sessionId)
-      .single()
+    try {
+      const { data: assessment, error: assessmentError } = await supabase
+        .from('assessments')
+        .select('*')
+        .eq('session_id', sessionId)
+        .single()
+        
+      if (assessmentError) {
+        console.error('Error fetching assessment data:', assessmentError.message, assessmentError.code, assessmentError.details)
+        
+        // If not found, return a specific error
+        if (assessmentError.code === 'PGRST116') {
+          // If in development, return mock data instead of error
+          if (isDevelopment) {
+            console.log('Assessment not found, returning mock data for development');
+            const mockAssessment = createMockAssessment(sessionId);
+            const mockRecommendations = await generateRecommendations(mockAssessment);
+            
+            return NextResponse.json({
+              success: true,
+              assessment: mockAssessment,
+              recommendations: mockRecommendations,
+              note: "Using mock data because actual assessment not found"
+            });
+          }
+          
+          return NextResponse.json(
+            { success: false, message: 'Assessment not found' },
+            { status: 404 }
+          )
+        }
+        
+        return NextResponse.json(
+          { success: false, message: `Error fetching assessment data: ${assessmentError.message}` },
+          { status: 500 }
+        )
+      }
       
-    if (assessmentError) {
-      console.error('Error fetching assessment data:', assessmentError)
-      
-      // If not found, return a specific error
-      if (assessmentError.code === 'PGRST116') {
+      if (!assessment) {
+        console.log('No assessment found with the given session ID')
         // If in development, return mock data instead of error
         if (isDevelopment) {
           console.log('Assessment not found, returning mock data for development');
@@ -86,110 +127,91 @@ export async function GET(request: NextRequest) {
         )
       }
       
-      return NextResponse.json(
-        { success: false, message: 'Error fetching assessment data' },
-        { status: 500 }
-      )
-    }
-    
-    if (!assessment) {
-      // If in development, return mock data instead of error
-      if (isDevelopment) {
-        console.log('Assessment not found, returning mock data for development');
-        const mockAssessment = createMockAssessment(sessionId);
-        const mockRecommendations = await generateRecommendations(mockAssessment);
+      console.log('Assessment data found, processing recommendations')
+      
+      // Convert the assessment to a user-friendly format
+      const assessmentData = {
+        id: assessment.id,
+        sessionId: assessment.session_id,
+        companyName: assessment.company_name,
+        industry: assessment.industry,
+        companySize: assessment.company_size,
+        region: assessment.region,
+        dataAvailability: assessment.data_availability,
+        techInfrastructure: assessment.tech_infrastructure,
+        aiExperience: assessment.ai_experience,
+        primaryGoals: assessment.primary_goals,
+        businessChallenges: assessment.business_challenges,
+        createdAt: assessment.created_at,
+      };
+      
+      // Fetch any recommendations linked to this assessment
+      const { data: existingRecommendations, error: recommendationsError } = await supabase
+        .from('recommendations')
+        .select('*')
+        .eq('assessment_id', assessment.id)
+        .order('sort_order', { ascending: true })
         
-        return NextResponse.json({
-          success: true,
-          assessment: mockAssessment,
-          recommendations: mockRecommendations,
-          note: "Using mock data because actual assessment not found"
-        });
+      if (recommendationsError) {
+        console.error('Error fetching recommendations:', recommendationsError.message, recommendationsError.code, recommendationsError.details)
+        // Continue even if recommendations fetch fails
       }
       
-      return NextResponse.json(
-        { success: false, message: 'Assessment not found' },
-        { status: 404 }
-      )
-    }
-    
-    // Convert the assessment to a user-friendly format
-    const assessmentData = {
-      id: assessment.id,
-      sessionId: assessment.session_id,
-      companyName: assessment.company_name,
-      industry: assessment.industry,
-      companySize: assessment.company_size,
-      region: assessment.region,
-      dataAvailability: assessment.data_availability,
-      techInfrastructure: assessment.tech_infrastructure,
-      aiExperience: assessment.ai_experience,
-      primaryGoals: assessment.primary_goals,
-      businessChallenges: assessment.business_challenges,
-      createdAt: assessment.created_at,
-    };
-    
-    // Fetch any recommendations linked to this assessment
-    const { data: existingRecommendations, error: recommendationsError } = await supabase
-      .from('recommendations')
-      .select('*')
-      .eq('assessment_id', assessment.id)
-      .order('sort_order', { ascending: true })
-      
-    if (recommendationsError) {
-      console.error('Error fetching recommendations:', recommendationsError)
-      // Continue even if recommendations fetch fails
-    }
-    
-    // Generate recommendations using OpenAI if none exist in the database
-    let finalRecommendations;
-    if (existingRecommendations && existingRecommendations.length > 0) {
-      finalRecommendations = existingRecommendations;
-    } else {
-      finalRecommendations = await generateRecommendations(assessmentData);
-      
-      // Save generated recommendations to database if possible
-      if (isSupabaseConfigured() && finalRecommendations.length > 0) {
-        try {
-          // Prepare data for insertion
-          const recommendationsToInsert = finalRecommendations.map((rec: any, index: number) => ({
-            assessment_id: assessment.id,
-            title: rec.title,
-            complexity: rec.complexity,
-            impact: rec.impact,
-            timeline: rec.timeline,
-            description: rec.description,
-            benefits: rec.benefits,
-            considerations: rec.considerations,
-            sort_order: index + 1,
-            created_at: new Date().toISOString()
-          }));
-          
-          // Insert recommendations into the database
-          const { error: insertError } = await supabase
-            .from('recommendations')
-            .insert(recommendationsToInsert);
+      // Generate recommendations using OpenAI if none exist in the database
+      let finalRecommendations;
+      if (existingRecommendations && existingRecommendations.length > 0) {
+        finalRecommendations = existingRecommendations;
+        console.log('Using existing recommendations from database')
+      } else {
+        console.log('No recommendations found, generating new ones')
+        finalRecommendations = await generateRecommendations(assessmentData);
+        
+        // Save generated recommendations to database if possible
+        if (isSupabaseConfigured() && finalRecommendations.length > 0) {
+          try {
+            // Prepare data for insertion
+            const recommendationsToInsert = finalRecommendations.map((rec: any, index: number) => ({
+              assessment_id: assessment.id,
+              title: rec.title,
+              complexity: rec.complexity,
+              impact: rec.impact,
+              timeline: rec.timeline,
+              description: rec.description,
+              benefits: rec.benefits,
+              considerations: rec.considerations,
+              sort_order: index + 1,
+              created_at: new Date().toISOString()
+            }));
             
-          if (insertError) {
-            console.error('Error saving recommendations to database:', insertError);
-          } else {
-            console.log('Successfully saved recommendations to database');
+            // Insert recommendations into the database
+            const { error: insertError } = await supabase
+              .from('recommendations')
+              .insert(recommendationsToInsert);
+              
+            if (insertError) {
+              console.error('Error saving recommendations to database:', insertError.message, insertError.code, insertError.details);
+            } else {
+              console.log('Successfully saved recommendations to database');
+            }
+          } catch (error) {
+            console.error('Failed to save recommendations:', error instanceof Error ? error.message : 'Unknown error');
           }
-        } catch (error) {
-          console.error('Failed to save recommendations:', error);
         }
       }
+      
+      // Return the assessment data and recommendations
+      console.log('Successfully generated assessment results, returning response')
+      return NextResponse.json({
+        success: true,
+        assessment: assessmentData,
+        recommendations: finalRecommendations
+      })
+    } catch (supabaseError) {
+      console.error('Unexpected error when accessing Supabase:', supabaseError instanceof Error ? supabaseError.message : 'Unknown error')
+      throw supabaseError; // Re-throw to be caught by the main try-catch
     }
-    
-    // Return the assessment data and recommendations
-    return NextResponse.json({
-      success: true,
-      assessment: assessmentData,
-      recommendations: finalRecommendations
-    })
-    
   } catch (error) {
-    console.error('Error processing assessment results request:', error)
+    console.error('Error processing assessment results request:', error instanceof Error ? error.stack : 'Unknown error')
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     
     return NextResponse.json(
