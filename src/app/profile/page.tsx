@@ -197,38 +197,8 @@ function ProfileContent() {
                 </button>
                 
                 {/* User Menu Dropdown */}
-                <AnimatePresence>
-                  {isMenuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute right-0 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
-                    >
-                      <Link
-                        href="/assessment"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
-                      >
-                        New Assessment
-                      </Link>
-                      <Link
-                        href="/settings"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
-                      >
-                        Settings
-                      </Link>
-                      <button
-                        onClick={handleSignOut}
-                        className="block w-full text-left px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
-                      >
-                        Sign Out
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+         
+         
               </div>
             </div>
           </div>
