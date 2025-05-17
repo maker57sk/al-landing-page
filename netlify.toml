@@ -5,9 +5,6 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-[[plugins]]
-  package = "./netlify/plugins/debug-plugin.js"
-
 [functions]
   node_bundler = "esbuild"
   # Exclude large dependencies from function bundles
