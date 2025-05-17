@@ -1,6 +1,6 @@
 [functions]
   node_bundler = "esbuild"
-  included_files = ["**"]
+  external_node_modules = ["@prisma/client", "bcrypt", "canvas", "aws-sdk", "sharp", "next"]
   
 [build]
   command = "npm run build"
@@ -8,6 +8,21 @@
   
 [build.environment]
   NEXT_USE_NETLIFY_EDGE = "true"
+  NODE_OPTIONS = "--max_old_space_size=4096"
 
 [[plugins]]
-  package = "@netlify/plugin-nextjs" 
+  package = "@netlify/plugin-nextjs"
+  
+[build.processing]
+  skip_processing = true
+
+# Force functions to be bundled individually
+[functions."api/*"]
+  included_files = []
+  external_node_modules = ["*"]
+
+# Optimize caching for Next.js assets
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable" 

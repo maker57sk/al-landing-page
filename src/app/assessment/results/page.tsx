@@ -250,10 +250,17 @@ export default function AssessmentResults() {
       let dataFetched = false;
       let assessmentId = '';
       
-      // First try to fetch from our API endpoint
+      // Determine if we're in production or development
+      const isProduction = process.env.NODE_ENV === 'production';
+      
+      // First try to fetch from the Netlify function in production or API route in development
       try {
-        const apiUrl = `/api/assessment/results?sessionId=${sessionId}`;
-        console.log('Fetching from API endpoint:', apiUrl);
+        // In production, use the Netlify function endpoint
+        const apiUrl = isProduction 
+          ? `/.netlify/functions/assessment-results?sessionId=${sessionId}`
+          : `/api/assessment/results?sessionId=${sessionId}`;
+          
+        console.log('Fetching from endpoint:', apiUrl);
         const response = await fetch(apiUrl);
         
         if (response.ok) {

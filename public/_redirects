@@ -1,0 +1,6 @@
+# Redirect API routes to Netlify functions
+/api/assessment/results /.netlify/functions/assessment-results 200
+/api/* /.netlify/functions/:splat 200
+
+# SPA fallback
+/* /index.html 200 
