@@ -425,7 +425,7 @@ function ProfileContent() {
                           </div>
                           <div className="text-xs font-medium px-2 py-1 rounded-full bg-blue-50 text-blue-600">
                             Avg Score: {savedAssessments.filter(a => a.score !== null).length > 0 ? 
-                              Math.round(savedAssessments.filter(a => a.score !== null).reduce((acc, curr) => acc + curr.score, 0) / 
+                              Math.round(savedAssessments.filter(a => a.score !== null).reduce((acc, curr) => acc + curr.score!, 0) / 
                               savedAssessments.filter(a => a.score !== null).length) : 
                               'N/A'}
                           </div>
@@ -466,7 +466,7 @@ function ProfileContent() {
                         <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#b392f0]/10 to-[#b392f0]/0 rounded-full -mr-8 -mt-8"></div>
                         <div className="relative">
                           <h3 className="text-lg font-semibold text-neutral-900 mb-2">AI Assessment</h3>
-                          <p className="text-sm text-neutral-600 mb-4">Evaluate your organization's AI readiness and receive tailored implementation strategies.</p>
+                          <p className="text-sm text-neutral-600 mb-4">Evaluate your organization&apos;s AI readiness and receive tailored implementation strategies.</p>
                           <motion.div whileHover={{ x: 5 }} whileTap={{ x: 0 }}>
                             <Link href="/assessment" className="inline-flex items-center text-sm font-medium text-[#b392f0] hover:text-[#9a70e0]">
                               Start assessment
@@ -485,7 +485,7 @@ function ProfileContent() {
                         <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#b392f0]/10 to-[#b392f0]/0 rounded-full -mr-8 -mt-8"></div>
                         <div className="relative">
                           <h3 className="text-lg font-semibold text-neutral-900 mb-2">AI Solutions</h3>
-                          <p className="text-sm text-neutral-600 mb-4">Explore verified AI solutions and vendors that match your organization's needs.</p>
+                          <p className="text-sm text-neutral-600 mb-4">Explore verified AI solutions and vendors that match your organization&apos;s needs.</p>
                           <motion.div whileHover={{ x: 5 }} whileTap={{ x: 0 }}>
                             <Link href="/assessment/solutions" className="inline-flex items-center text-sm font-medium text-[#b392f0] hover:text-[#9a70e0]">
                               Browse solutions
