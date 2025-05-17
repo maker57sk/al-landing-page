@@ -1,25 +1,22 @@
-[functions]
-  node_bundler = "esbuild"
-  external_node_modules = ["@prisma/client", "bcrypt", "canvas", "aws-sdk", "sharp", "next"]
-  
 [build]
-  command = "npm run build"
+  command = "npm run netlify:build"
   publish = ".next"
-  
-[build.environment]
-  NEXT_USE_NETLIFY_EDGE = "true"
-  NODE_OPTIONS = "--max_old_space_size=4096"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
-  
-[build.processing]
-  skip_processing = true
 
-# Force functions to be bundled individually
-[functions."api/*"]
+[[plugins]]
+  package = "./netlify/plugins/debug-plugin.js"
+
+[functions]
+  node_bundler = "esbuild"
+  # Exclude large dependencies from function bundles
   included_files = []
-  external_node_modules = ["*"]
+  external_node_modules = ["@supabase/supabase-js"]
+
+# Increase memory for build
+[build.environment]
+  NODE_OPTIONS = "--max_old_space_size=4096"
 
 # Optimize caching for Next.js assets
 [[headers]]
