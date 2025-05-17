@@ -210,6 +210,14 @@ export default function AssessmentResults() {
     fetchAssessmentData()
   }
 
+  // Function to handle fatal errors by redirecting to fallback page
+  const handleFatalError = (errorMessage: string) => {
+    if (typeof window !== 'undefined') {
+      const encodedError = encodeURIComponent(errorMessage);
+      window.location.href = `/assessment/error-fallback?details=${encodedError}`;
+    }
+  }
+
   // Move fetchAssessmentData outside useEffect for retry
   async function fetchAssessmentData() {
     try {
@@ -263,7 +271,8 @@ export default function AssessmentResults() {
             }, 1000)
             return
           } else {
-            setError('Could not load your assessment results. Please try again later.')
+            const errorMsg = data.message || 'Could not load your assessment results. Please try again later.';
+            setError(errorMsg)
             setLoading(false)
             return
           }
@@ -271,6 +280,24 @@ export default function AssessmentResults() {
           setError('We could not find your assessment results. Your session may have expired or there was a problem saving your data. Please try again or restart the assessment.')
           setLoading(false)
           return
+        } else if (response.status >= 500) {
+          // For server errors, attempt to get error details
+          try {
+            const errorData = await response.text();
+            console.error('Server error response:', errorData);
+            
+            // If we're in Netlify and getting a 502, redirect to fallback page
+            if (response.status === 502 && errorData.includes('cloudflare.com')) {
+              handleFatalError('Server connection error (502). This may be due to a temporary issue with our API service.');
+              return;
+            }
+            
+            setError(`A server error occurred: ${errorData || response.statusText}`);
+          } catch (parseError) {
+            setError(`A server error occurred: ${response.statusText}`);
+          }
+          setLoading(false);
+          return;
         } else {
           const text = await response.text()
           setError(`An error occurred: ${text || response.statusText}`)

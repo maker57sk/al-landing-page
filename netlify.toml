@@ -1,0 +1,13 @@
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["**"]
+  
+[build]
+  command = "npm run build"
+  publish = ".next"
+  
+[build.environment]
+  NEXT_USE_NETLIFY_EDGE = "true"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs" 

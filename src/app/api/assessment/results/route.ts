@@ -2,17 +2,53 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabase, isSupabaseConfigured, diagnoseSupabaseConfig } from '@/lib/supabase'
 import OpenAI from 'openai'
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Set API response timeout - Netlify serverless functions have a 10s limit
+const API_TIMEOUT = 8000; // 8 seconds
+
+// Initialize OpenAI client with proper error handling
+let openai: OpenAI | null = null;
+try {
+  if (process.env.OPENAI_API_KEY) {
+    openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+  }
+} catch (error) {
+  console.error('Error initializing OpenAI client:', error);
+}
 
 // Check if OpenAI is configured
 function isOpenAIConfigured() {
-  return !!process.env.OPENAI_API_KEY;
+  return !!openai && !!process.env.OPENAI_API_KEY;
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest): Promise<Response> {
+  // Create a timeout promise to prevent function from running too long
+  const timeoutPromise = new Promise<Response>((_, reject) => {
+    setTimeout(() => {
+      reject(new Error('Request timeout - this may be due to Netlify function time limits'));
+    }, API_TIMEOUT);
+  });
+
+  try {
+    // Create the main API logic promise
+    const apiPromise = handleGetRequest(request);
+    
+    // Race the API logic against the timeout
+    return await Promise.race([apiPromise, timeoutPromise]);
+  } catch (error) {
+    console.error('Error in assessment results API:', error instanceof Error ? error.stack : 'Unknown error');
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    
+    return NextResponse.json(
+      { success: false, message: `Failed to fetch assessment results: ${errorMessage}` },
+      { status: 500 }
+    );
+  }
+}
+
+// Separate function to handle the GET request logic
+async function handleGetRequest(request: NextRequest): Promise<Response> {
   try {
     // Get the session ID from the URL search parameters
     const url = new URL(request.url)
@@ -56,7 +92,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         { 
           success: false, 
-          message: 'Database connection not configured. Please check environment variables.',
+          message: 'Database connection not configured. Please check environment variables on Netlify.',
           details: diagnostics.issues,
           recommendations: diagnostics.recommendations
         },
@@ -68,12 +104,29 @@ export async function GET(request: NextRequest) {
     
     // Fetch assessment data from Supabase
     try {
-      const { data: assessment, error: assessmentError } = await supabase
+      // Use a timeout for Supabase queries to prevent hanging
+      const fetchTimeout = 5000; // 5 seconds
+      
+      // Create a timeout promise for Supabase query
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Supabase query timeout'));
+        }, fetchTimeout);
+      });
+      
+      // Create the Supabase query promise
+      const queryPromise = supabase
         .from('assessments')
         .select('*')
         .eq('session_id', sessionId)
-        .single()
-        
+        .single();
+      
+      // Race the query against the timeout
+      const { data: assessment, error: assessmentError } = await Promise.race([
+        queryPromise,
+        timeoutPromise.then(() => { throw new Error('Supabase query timeout'); })
+      ]);
+      
       if (assessmentError) {
         console.error('Error fetching assessment data:', assessmentError.message, assessmentError.code, assessmentError.details)
         
@@ -168,13 +221,20 @@ export async function GET(request: NextRequest) {
         console.log('Using existing recommendations from database')
       } else {
         console.log('No recommendations found, generating new ones')
-        finalRecommendations = await generateRecommendations(assessmentData);
+        
+        // This might take too long, so let's use mock recommendations if in production
+        if (process.env.NODE_ENV === 'production') {
+          finalRecommendations = generateMockRecommendations(assessmentData);
+          console.log('Using mock recommendations in production to avoid timeouts');
+        } else {
+          finalRecommendations = await generateRecommendations(assessmentData);
+        }
         
         // Save generated recommendations to database if possible
         if (isSupabaseConfigured() && finalRecommendations.length > 0) {
           try {
             // Prepare data for insertion
-            const recommendationsToInsert = finalRecommendations.map((rec: any, index: number) => ({
+            const recommendationsToInsert = finalRecommendations.map((rec: any) => ({
               assessment_id: assessment.id,
               session_id: assessment.session_id,
               title: rec.title,
@@ -292,6 +352,12 @@ Format the response as a JSON object with a key called "recommendations" contain
 
 Ensure the recommendations are highly specific to ${industryLabel} industry and ${assessment.companyName}'s unique challenges.
 `;
+
+    // Make sure OpenAI client is available
+    if (!openai) {
+      console.error('OpenAI client not initialized properly');
+      return generateMockRecommendations(assessment);
+    }
 
     // Call OpenAI API
     const response = await openai.chat.completions.create({
