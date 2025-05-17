@@ -170,7 +170,7 @@ function ProfileContent() {
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
                   className="flex items-center text-sm gap-2 text-neutral-700 hover:text-neutral-900"
                 >
-                  <div className="h-9 w-9 rounded-full bg-[#f9f4ff] border border-[#e2d5f8] flex items-center justify-center overflow-hidden">
+                  <div className="h-9 w-9 rounded-full bg-[#eef2ff] border border-[#c7d2fe] flex items-center justify-center overflow-hidden">
                     {user?.user_metadata?.avatar_url ? (
                       <Image
                         src={user.user_metadata.avatar_url}
@@ -180,7 +180,7 @@ function ProfileContent() {
                         className="object-cover"
                       />
                     ) : (
-                      <span className="text-sm font-medium text-[#b392f0]">
+                      <span className="text-sm font-medium text-[#2563eb]">
                         {(user?.user_metadata?.full_name || user?.email || '?')[0].toUpperCase()}
                       </span>
                     )}
@@ -247,7 +247,7 @@ function ProfileContent() {
                   <div className="flex items-center mb-4">
                     <motion.div 
                       whileHover={{ scale: 1.05 }}
-                      className="h-16 w-16 rounded-full bg-[#f9f4ff] border-2 border-[#e2d5f8] flex items-center justify-center overflow-hidden shadow-sm"
+                      className="h-16 w-16 rounded-full bg-[#eef2ff] border-2 border-[#c7d2fe] flex items-center justify-center overflow-hidden shadow-sm"
                     >
                       {user?.user_metadata?.avatar_url ? (
                         <Image
@@ -258,7 +258,7 @@ function ProfileContent() {
                           className="object-cover"
                         />
                       ) : (
-                        <span className="text-2xl font-medium text-[#b392f0]">
+                        <span className="text-2xl font-medium text-[#2563eb]">
                           {(profile?.full_name || user?.user_metadata?.full_name || user?.email || '?')[0].toUpperCase()}
                         </span>
                       )}
@@ -281,7 +281,7 @@ function ProfileContent() {
                     <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                       <Button 
                         href="/assessment" 
-                        className="w-full justify-center bg-gradient-to-r from-[#b392f0] to-[#9a70e0] hover:from-[#9a70e0] hover:to-[#8352d8]"
+                        className="w-full justify-center bg-gradient-to-r from-[#3b82f6] to-[#2563eb] hover:from-[#2563eb] hover:to-[#1d4ed8]"
                       >
                         Start New Assessment
                       </Button>
@@ -297,7 +297,7 @@ function ProfileContent() {
                         onClick={() => setActiveTab('dashboard')}
                         className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                           activeTab === 'dashboard'
-                            ? 'bg-[#f9f4ff] text-[#b392f0]'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
                             : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
                         }`}
                       >
@@ -312,7 +312,7 @@ function ProfileContent() {
                         onClick={() => setActiveTab('assessments')}
                         className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                           activeTab === 'assessments'
-                            ? 'bg-[#f9f4ff] text-[#b392f0]'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
                             : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
                         }`}
                       >
@@ -327,7 +327,7 @@ function ProfileContent() {
                         onClick={() => setActiveTab('activity')}
                         className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                           activeTab === 'activity'
-                            ? 'bg-[#f9f4ff] text-[#b392f0]'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
                             : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
                         }`}
                       >
@@ -342,7 +342,7 @@ function ProfileContent() {
                         onClick={() => setActiveTab('settings')}
                         className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                           activeTab === 'settings'
-                            ? 'bg-[#f9f4ff] text-[#b392f0]'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
                             : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
                         }`}
                       >
@@ -389,8 +389,8 @@ function ProfileContent() {
                       >
                         <div className="flex items-center justify-between mb-2">
                           <h3 className="text-sm font-medium text-neutral-500">Assessments</h3>
-                          <div className="h-8 w-8 rounded-full bg-[#f9f4ff] flex items-center justify-center">
-                            <svg className="h-4 w-4 text-[#b392f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <div className="h-8 w-8 rounded-full bg-[#eef2ff] flex items-center justify-center">
+                            <svg className="h-4 w-4 text-[#2563eb]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                           </div>
@@ -411,8 +411,8 @@ function ProfileContent() {
                       >
                         <div className="flex items-center justify-between mb-2">
                           <h3 className="text-sm font-medium text-neutral-500">Completion Rate</h3>
-                          <div className="h-8 w-8 rounded-full bg-[#f9f4ff] flex items-center justify-center">
-                            <svg className="h-4 w-4 text-[#b392f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <div className="h-8 w-8 rounded-full bg-[#eef2ff] flex items-center justify-center">
+                            <svg className="h-4 w-4 text-[#2563eb]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
@@ -438,8 +438,8 @@ function ProfileContent() {
                       >
                         <div className="flex items-center justify-between mb-2">
                           <h3 className="text-sm font-medium text-neutral-500">Last Activity</h3>
-                          <div className="h-8 w-8 rounded-full bg-[#f9f4ff] flex items-center justify-center">
-                            <svg className="h-4 w-4 text-[#b392f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <div className="h-8 w-8 rounded-full bg-[#eef2ff] flex items-center justify-center">
+                            <svg className="h-4 w-4 text-[#2563eb]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
@@ -460,15 +460,15 @@ function ProfileContent() {
                     {/* Quick Access Section */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                       <motion.div 
-                        whileHover={{ y: -4, boxShadow: '0 12px 20px -10px rgba(179, 146, 240, 0.2)' }}
-                        className="bg-gradient-to-br from-[#b392f0]/10 to-white rounded-xl border border-[#e2d5f8] p-6 relative overflow-hidden"
+                        whileHover={{ y: -4, boxShadow: '0 12px 20px -10px rgba(59, 130, 246, 0.2)' }}
+                        className="bg-gradient-to-br from-[#3b82f6]/10 to-white rounded-xl border border-[#c7d2fe] p-6 relative overflow-hidden"
                       >
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#b392f0]/10 to-[#b392f0]/0 rounded-full -mr-8 -mt-8"></div>
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#3b82f6]/10 to-[#3b82f6]/0 rounded-full -mr-8 -mt-8"></div>
                         <div className="relative">
                           <h3 className="text-lg font-semibold text-neutral-900 mb-2">AI Assessment</h3>
                           <p className="text-sm text-neutral-600 mb-4">Evaluate your organization&apos;s AI readiness and receive tailored implementation strategies.</p>
                           <motion.div whileHover={{ x: 5 }} whileTap={{ x: 0 }}>
-                            <Link href="/assessment" className="inline-flex items-center text-sm font-medium text-[#b392f0] hover:text-[#9a70e0]">
+                            <Link href="/assessment" className="inline-flex items-center text-sm font-medium text-[#2563eb] hover:text-[#1d4ed8]">
                               Start assessment
                               <svg className="ml-1 h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -479,15 +479,15 @@ function ProfileContent() {
                       </motion.div>
                       
                       <motion.div 
-                        whileHover={{ y: -4, boxShadow: '0 12px 20px -10px rgba(179, 146, 240, 0.2)' }}
-                        className="bg-gradient-to-br from-[#b392f0]/10 to-white rounded-xl border border-[#e2d5f8] p-6 relative overflow-hidden"
+                        whileHover={{ y: -4, boxShadow: '0 12px 20px -10px rgba(59, 130, 246, 0.2)' }}
+                        className="bg-gradient-to-br from-[#3b82f6]/10 to-white rounded-xl border border-[#c7d2fe] p-6 relative overflow-hidden"
                       >
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#b392f0]/10 to-[#b392f0]/0 rounded-full -mr-8 -mt-8"></div>
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#3b82f6]/10 to-[#3b82f6]/0 rounded-full -mr-8 -mt-8"></div>
                         <div className="relative">
                           <h3 className="text-lg font-semibold text-neutral-900 mb-2">AI Solutions</h3>
                           <p className="text-sm text-neutral-600 mb-4">Explore verified AI solutions and vendors that match your organization&apos;s needs.</p>
                           <motion.div whileHover={{ x: 5 }} whileTap={{ x: 0 }}>
-                            <Link href="/assessment/solutions" className="inline-flex items-center text-sm font-medium text-[#b392f0] hover:text-[#9a70e0]">
+                            <Link href="/assessment/solutions" className="inline-flex items-center text-sm font-medium text-[#2563eb] hover:text-[#1d4ed8]">
                               Browse solutions
                               <svg className="ml-1 h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -511,8 +511,8 @@ function ProfileContent() {
                               whileHover={{ backgroundColor: "#fafafa" }}
                               className="px-6 py-4 flex items-center"
                             >
-                              <div className="h-9 w-9 rounded-full bg-[#f9f4ff] flex items-center justify-center mr-4">
-                                <svg className="h-4 w-4 text-[#b392f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <div className="h-9 w-9 rounded-full bg-[#eef2ff] flex items-center justify-center mr-4">
+                                <svg className="h-4 w-4 text-[#2563eb]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   {activity.action.includes('Started') && (
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                                   )}
@@ -547,7 +547,7 @@ function ProfileContent() {
                         <div className="px-6 py-3 border-t border-neutral-100">
                           <button
                             onClick={() => setActiveTab('activity')}
-                            className="text-sm font-medium text-[#b392f0] hover:text-[#9a70e0]"
+                            className="text-sm font-medium text-[#2563eb] hover:text-[#1d4ed8]"
                           >
                             View all activity
                           </button>
@@ -572,7 +572,7 @@ function ProfileContent() {
                         <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                           <Link
                             href="/assessment"
-                            className="inline-flex items-center px-3 py-1.5 rounded-md bg-[#f9f4ff] text-[#b392f0] text-sm font-medium hover:bg-[#f0e6fd]"
+                            className="inline-flex items-center px-3 py-1.5 rounded-md bg-[#eef2ff] text-[#2563eb] text-sm font-medium hover:bg-[#dbeafe]"
                           >
                             <svg className="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -592,8 +592,8 @@ function ProfileContent() {
                             >
                               <div className="flex items-start justify-between">
                                 <div className="flex items-start">
-                                  <div className="h-12 w-12 rounded-lg bg-[#f9f4ff] flex items-center justify-center mr-4 flex-shrink-0">
-                                    <svg className="h-6 w-6 text-[#b392f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <div className="h-12 w-12 rounded-lg bg-[#eef2ff] flex items-center justify-center mr-4 flex-shrink-0">
+                                    <svg className="h-6 w-6 text-[#2563eb]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                                     </svg>
                                   </div>
@@ -627,12 +627,12 @@ function ProfileContent() {
                                             initial={{ width: 0 }}
                                             animate={{ width: `${assessment.score}%` }}
                                             transition={{ duration: 1, delay: 0.2 }}
-                                            className="h-full bg-gradient-to-r from-[#b392f0] to-[#9a70e0] rounded-full"
+                                            className="h-full bg-gradient-to-r from-[#3b82f6] to-[#2563eb] rounded-full"
                                           ></motion.div>
                                         </div>
                                         <div className="flex justify-between items-center mt-1">
                                           <span className="text-xs text-neutral-500">Score</span>
-                                          <span className="text-sm font-medium text-[#b392f0]">{assessment.score}/100</span>
+                                          <span className="text-sm font-medium text-[#2563eb]">{assessment.score}/100</span>
                                         </div>
                                       </div>
                                     )}
@@ -643,7 +643,7 @@ function ProfileContent() {
                                     <motion.button
                                       whileHover={{ scale: 1.05 }}
                                       whileTap={{ scale: 0.95 }}
-                                      className="px-3 py-1.5 text-sm font-medium rounded-md bg-[#b392f0] text-white hover:bg-[#9a70e0]"
+                                      className="px-3 py-1.5 text-sm font-medium rounded-md bg-[#3b82f6] text-white hover:bg-[#2563eb]"
                                     >
                                       Continue
                                     </motion.button>
@@ -651,7 +651,7 @@ function ProfileContent() {
                                     <motion.button
                                       whileHover={{ scale: 1.05 }}
                                       whileTap={{ scale: 0.95 }}
-                                      className="px-3 py-1.5 text-sm font-medium rounded-md bg-[#f9f4ff] text-[#b392f0] hover:bg-[#f0e6fd]"
+                                      className="px-3 py-1.5 text-sm font-medium rounded-md bg-[#eef2ff] text-[#2563eb] hover:bg-[#dbeafe]"
                                     >
                                       View Report
                                     </motion.button>
@@ -684,7 +684,7 @@ function ProfileContent() {
                           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                             <Button 
                               href="/assessment" 
-                              className="bg-gradient-to-r from-[#b392f0] to-[#9a70e0] hover:from-[#9a70e0] hover:to-[#8352d8]"
+                              className="bg-gradient-to-r from-[#3b82f6] to-[#2563eb] hover:from-[#2563eb] hover:to-[#1d4ed8]"
                             >
                               Start Assessment
                             </Button>
@@ -717,8 +717,8 @@ function ProfileContent() {
                               whileHover={{ backgroundColor: "#fafafa" }}
                               className="px-6 py-4 flex items-center"
                             >
-                              <div className="h-10 w-10 rounded-full bg-[#f9f4ff] flex items-center justify-center flex-shrink-0 mr-4">
-                                <svg className="h-5 w-5 text-[#b392f0]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <div className="h-10 w-10 rounded-full bg-[#eef2ff] flex items-center justify-center flex-shrink-0 mr-4">
+                                <svg className="h-5 w-5 text-[#2563eb]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   {activity.action.includes('Started') && (
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                                   )}
@@ -782,7 +782,7 @@ function ProfileContent() {
                       </div>
                       {isLoading ? (
                         <div className="p-6 flex justify-center">
-                          <div className="w-8 h-8 border-2 border-[#b392f0] border-t-transparent rounded-full animate-spin"></div>
+                          <div className="w-8 h-8 border-2 border-[#3b82f6] border-t-transparent rounded-full animate-spin"></div>
                         </div>
                       ) : (
                         <div className="p-6">
@@ -799,7 +799,7 @@ function ProfileContent() {
                                     type="text"
                                     id="full_name"
                                     name="full_name"
-                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#b392f0] focus:ring-[#b392f0] focus:ring-1 focus:outline-none"
+                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#3b82f6] focus:ring-[#3b82f6] focus:ring-1 focus:outline-none"
                                     value={formData.full_name}
                                     onChange={handleInputChange}
                                   />
@@ -828,7 +828,7 @@ function ProfileContent() {
                                     type="text"
                                     id="organization"
                                     name="organization"
-                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#b392f0] focus:ring-[#b392f0] focus:ring-1 focus:outline-none"
+                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#3b82f6] focus:ring-[#3b82f6] focus:ring-1 focus:outline-none"
                                     value={formData.organization}
                                     onChange={handleInputChange}
                                   />
@@ -842,7 +842,7 @@ function ProfileContent() {
                                     type="text"
                                     id="job_title"
                                     name="job_title"
-                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#b392f0] focus:ring-[#b392f0] focus:ring-1 focus:outline-none"
+                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#3b82f6] focus:ring-[#3b82f6] focus:ring-1 focus:outline-none"
                                     value={formData.job_title}
                                     onChange={handleInputChange}
                                   />
@@ -856,7 +856,7 @@ function ProfileContent() {
                                     id="bio"
                                     name="bio"
                                     rows={3}
-                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#b392f0] focus:ring-[#b392f0] focus:ring-1 focus:outline-none"
+                                    className="w-full rounded-md border border-neutral-300 px-4 py-2 text-neutral-900 focus:border-[#3b82f6] focus:ring-[#3b82f6] focus:ring-1 focus:outline-none"
                                     value={formData.bio}
                                     onChange={handleInputChange}
                                   />
@@ -876,7 +876,7 @@ function ProfileContent() {
                                       type="checkbox"
                                       checked={formData.email_updates}
                                       onChange={handleInputChange}
-                                      className="h-4 w-4 rounded border-neutral-300 text-[#b392f0] focus:ring-[#b392f0]"
+                                      className="h-4 w-4 rounded border-neutral-300 text-[#3b82f6] focus:ring-[#3b82f6]"
                                     />
                                   </div>
                                   <div className="ml-3 text-sm">
@@ -895,7 +895,7 @@ function ProfileContent() {
                                       type="checkbox"
                                       checked={formData.marketing_emails}
                                       onChange={handleInputChange}
-                                      className="h-4 w-4 rounded border-neutral-300 text-[#b392f0] focus:ring-[#b392f0]"
+                                      className="h-4 w-4 rounded border-neutral-300 text-[#3b82f6] focus:ring-[#3b82f6]"
                                     />
                                   </div>
                                   <div className="ml-3 text-sm">
@@ -946,7 +946,7 @@ function ProfileContent() {
                                 whileTap={{ scale: 0.98 }}
                                 onClick={handleSaveProfile}
                                 disabled={isSaving}
-                                className="inline-flex items-center justify-center rounded-md bg-[#b392f0] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#9a70e0] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex items-center justify-center rounded-md bg-[#3b82f6] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#2563eb] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {isSaving ? (
                                   <>
@@ -1023,7 +1023,7 @@ export default function ProfilePage() {
               }}
               className="absolute h-full w-full"
             >
-              <div className="absolute h-full w-full rounded-full border-4 border-t-[#b392f0] border-r-transparent border-b-transparent border-l-transparent"></div>
+              <div className="absolute h-full w-full rounded-full border-4 border-t-[#3b82f6] border-r-transparent border-b-transparent border-l-transparent"></div>
             </motion.div>
           </motion.div>
           <h2 className="text-lg font-medium text-neutral-950">Loading your profile...</h2>
