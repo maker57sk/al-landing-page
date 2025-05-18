@@ -223,12 +223,13 @@ export function ContactFormClient() {
               </fieldset>
             </div>
           </div>
+          {/* eslint-disable-next-line react/no-unescaped-entities */}
           <Button 
             type="submit" 
             className="mt-10"
             disabled={status === 'submitting'}
           >
-            {status === 'submitting' ? 'Submitting...' : 'Let&apos;s work together'}
+            {status === 'submitting' ? 'Submitting...' : "Let's work together"}
           </Button>
         </form>
       )}

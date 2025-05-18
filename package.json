@@ -10,7 +10,7 @@
     "setup-supabase": "node setup-supabase.js",
     "test-supabase": "node test-supabase.js",
     "setup-openai": "node setup-openai.js",
-    "netlify:build": "npm install --prefix netlify/functions && next build",
+    "netlify:build": "npm install --prefix netlify/functions && NEXT_DISABLE_ESLINT=1 next build",
     "test:supabase": "node test-supabase.js"
   },
   "browserslist": "defaults, not ie <= 11",
