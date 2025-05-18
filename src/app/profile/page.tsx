@@ -191,10 +191,10 @@ function ProfileContent() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
       
-            
+{/*             
             <div className="flex items-center gap-4">
-              <div className="relative">
-                <button 
+              <div className="relative"> */}
+                {/* <button 
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
                   className="flex items-center text-sm gap-2 text-neutral-700 hover:text-neutral-900"
                 >
@@ -222,13 +222,13 @@ function ProfileContent() {
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
-                </button>
+                </button> */}
                 
                 {/* User Menu Dropdown */}
          
          
-              </div>
-            </div>
+              {/* </div>
+            </div> */}
           </div>
         </div>
       </header>
