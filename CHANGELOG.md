@@ -1,5 +1,10 @@
 # Changelog
 
+## 2025-05-18
+
+-   git hard reset
+- now need to work on contact form
+
 ## 2025-02-10
 
 - Update template to Tailwind CSS v4.0.6
