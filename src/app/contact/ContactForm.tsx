@@ -228,7 +228,7 @@ export function ContactFormClient() {
             className="mt-10"
             disabled={status === 'submitting'}
           >
-            {status === 'submitting' ? 'Submitting...' : 'Let\'s work together'}
+            {status === 'submitting' ? 'Submitting...' : `Let's work together`}
           </Button>
         </form>
       )}
