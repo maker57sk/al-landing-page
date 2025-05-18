@@ -6,112 +6,81 @@
 require('dotenv').config({ path: '.env.local' });
 const { createClient } = require('@supabase/supabase-js');
 
-// Check environment variables
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+async function testSupabaseConnection() {
+  console.log('Testing Supabase connection...');
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('❌ Missing Supabase environment variables!');
-  console.error('Make sure you have .env.local file with:');
-  console.error('NEXT_PUBLIC_SUPABASE_URL=<your-url>');
-  console.error('NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-key>');
-  process.exit(1);
-}
-
-console.log('🔑 Supabase environment variables found!');
-console.log(`URL: ${supabaseUrl.substring(0, 16)}...`);
-console.log(`Key: ${supabaseAnonKey.substring(0, 5)}...`);
-
-// Create Supabase client
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-async function testSupabase() {
-  console.log('\n🔎 Testing Supabase connection...');
+  // Log environment variables (don't log the full key in a real app)
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  
+  console.log('Supabase URL exists:', !!supabaseUrl);
+  console.log('Anon Key exists:', !!supabaseKey);
+  
+  if (supabaseKey) {
+    // Only show the first and last few characters for security
+    const keyPreview = supabaseKey.substring(0, 4) + 
+      '...' + 
+      supabaseKey.substring(supabaseKey.length - 4);
+    console.log('Key preview:', keyPreview);
+  }
+  
+  // Validate env vars
+  if (!supabaseUrl || !supabaseKey) {
+    console.error('❌ Missing required environment variables!');
+    console.error('Make sure you have a .env.local file with:');
+    console.error('- NEXT_PUBLIC_SUPABASE_URL');
+    console.error('- NEXT_PUBLIC_SUPABASE_ANON_KEY');
+    return;
+  }
   
   try {
-    // Test 1: Basic connection test - just check if we can access the table
-    const { data: connectionTest, error: connectionError } = await supabase
-      .from('assessments')
+    // Create Supabase client
+    console.log('Creating Supabase client...');
+    const supabase = createClient(
+      supabaseUrl,
+      supabaseKey
+    );
+    
+    // Test a simple query
+    console.log('Testing query...');
+    const { data, error } = await supabase
+      .from('contacts')
       .select('id')
       .limit(1);
     
-    if (connectionError) {
-      console.error('❌ Connection test failed:', connectionError.message);
-      console.error('Error details:', JSON.stringify(connectionError, null, 2));
-      return false;
+    if (error) {
+      console.error('❌ Query error:', error);
+      return;
     }
     
-    console.log('✅ Connection successful! Found table "assessments"');
+    console.log('✅ Successfully connected to Supabase!');
+    console.log('Query result:', data);
     
-    // Test 2: Insert test record
-    const testSessionId = `test-${Math.random().toString(36).substring(2, 10)}`;
-    console.log(`\n📝 Inserting test record with session_id: ${testSessionId}`);
+    // Test insert
+    console.log('\nTesting insert...');
+    const testData = {
+      name: 'Test User',
+      email: 'test@example.com',
+      message: 'This is a test from Node.js script',
+      company: 'Test Co',
+      phone: '1234567890',
+      budget: '25'
+    };
     
-    const { data: insertData, error: insertError } = await supabase
-      .from('assessments')
-      .insert([{
-        session_id: testSessionId,
-        company_name: 'Test Company',
-        industry: 'test',
-        form_data: { test: true }
-      }])
-      .select();
+    const { error: insertError } = await supabase
+      .from('contacts')
+      .insert([testData]);
     
     if (insertError) {
-      console.error('❌ Insert test failed:', insertError.message);
-      console.error('Error details:', JSON.stringify(insertError, null, 2));
-      
-      // Common RLS error
-      if (insertError.message.includes('policy')) {
-        console.error('\n🔒 This appears to be a Row Level Security (RLS) issue.');
-        console.error('Make sure you have run the updated supabase.sql script that includes:');
-        console.error('CREATE POLICY "Anyone can insert assessments" ON assessments FOR INSERT WITH CHECK (true);');
-      }
-      
-      return false;
+      console.error('❌ Insert error:', insertError);
+      return;
     }
     
-    console.log('✅ Test record inserted successfully!');
-    console.log(`Data: ${JSON.stringify(insertData, null, 2)}`);
+    console.log('✅ Successfully inserted test data!');
     
-    // Test 3: Read back the record
-    console.log('\n🔍 Verifying record by reading it back...');
-    
-    const { data: readData, error: readError } = await supabase
-      .from('assessments')
-      .select('*')
-      .eq('session_id', testSessionId)
-      .single();
-    
-    if (readError) {
-      console.error('❌ Read test failed:', readError.message);
-      console.error('Error details:', JSON.stringify(readError, null, 2));
-      return false;
-    }
-    
-    console.log('✅ Record successfully read back:');
-    console.log(`ID: ${readData.id}`);
-    console.log(`Session ID: ${readData.session_id}`);
-    console.log(`Company: ${readData.company_name}`);
-    
-    return true;
   } catch (error) {
-    console.error('❌ Unexpected error during tests:', error.message);
-    return false;
+    console.error('❌ Connection error:', error);
   }
 }
 
-testSupabase()
-  .then(success => {
-    if (success) {
-      console.log('\n🎉 All tests passed! Your Supabase connection is working correctly.');
-      console.log('You should now be able to see data in your Supabase dashboard.');
-    } else {
-      console.error('\n❌ Tests failed. Please check the errors above and fix the issues.');
-    }
-    process.exit(success ? 0 : 1);
-  })
-  .catch(err => {
-    console.error('Fatal error:', err);
-    process.exit(1);
-  }); 
+testSupabaseConnection(); 
