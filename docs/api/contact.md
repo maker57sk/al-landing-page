@@ -10,12 +10,9 @@ Create a `.env.local` file in the root directory with the following variables:
 # Supabase connection
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-url.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
 
 You can get these values from your Supabase project settings > API.
-
-**Important**: The service role key has admin privileges, so keep it secure and never expose it to the client.
 
 ## Database Setup
 
