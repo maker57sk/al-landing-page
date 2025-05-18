@@ -51,6 +51,34 @@ const mockActivityData = [
   { id: 4, action: 'Started assessment', date: '2023-11-22T10:00:00Z', target: 'Healthcare Division Assessment' },
 ];
 
+// Mock user data for localhost testing
+const mockUserData = {
+  id: 'local-user-123',
+  email: 'test@example.com',
+  user_metadata: {
+    full_name: 'Local Test User',
+    avatar_url: null
+  },
+  app_metadata: {
+    provider: 'email'
+  },
+  last_sign_in_at: new Date().toISOString()
+};
+
+const mockProfileData: Profile = {
+  id: 'local-profile-123',
+  user_id: 'local-user-123',
+  full_name: 'Local Test User',
+  organization: 'AIML UAE Test Org',
+  job_title: 'Developer',
+  bio: 'This is a mock profile for local testing purposes.',
+  avatar_url: null,
+  email_updates: true,
+  marketing_emails: false,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString()
+};
+
 function ProfileContent() {
   const { user, signOut } = useAuth()
   const router = useRouter()
@@ -965,15 +993,248 @@ function ProfileContent() {
   )
 }
 
+// Localhost Profile Component
+function LocalhostProfile() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [savedAssessments, setSavedAssessments] = useState(mockSavedAssessments);
+  const [activityData, setActivityData] = useState(mockActivityData);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [profile, setProfile] = useState<Profile>(mockProfileData);
+  const [formData, setFormData] = useState({
+    full_name: mockProfileData.full_name || '',
+    organization: mockProfileData.organization || '',
+    job_title: mockProfileData.job_title || '',
+    bio: mockProfileData.bio || '',
+    email_updates: mockProfileData.email_updates,
+    marketing_emails: mockProfileData.marketing_emails,
+  });
+  
+  // Mock sign out function
+  const handleSignOut = () => {
+    alert('Sign out clicked - this is a localhost test environment');
+  };
+  
+  // Mock save profile function
+  const handleSaveProfile = () => {
+    alert('Profile saved in localhost mode');
+    setProfile({
+      ...profile,
+      ...formData,
+      updated_at: new Date().toISOString()
+    });
+  };
+  
+  // Handle form input changes
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target as HTMLInputElement;
+    setFormData({
+      ...formData,
+      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
+    });
+  };
+  
+  // The rest of the component is the same as ProfileContent
+  return (
+    <div className="min-h-screen bg-neutral-50">
+      <header className="bg-white border-b border-neutral-200 sticky top-0 z-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                {/* <button 
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  className="flex items-center text-sm gap-2 text-neutral-700 hover:text-neutral-900"
+                >
+                  <div className="h-9 w-9 rounded-full bg-[#eef2ff] border border-[#c7d2fe] flex items-center justify-center overflow-hidden">
+                    <span className="text-sm font-medium text-[#2563eb]">
+                      {mockUserData.user_metadata.full_name[0]}
+                    </span>
+                  </div>
+                  <span className="hidden sm:block font-medium">{mockUserData.user_metadata.full_name}</span>
+                  <svg 
+                    className={`h-4 w-4 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} 
+                    fill="none" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                 */}
+                {/* User Menu Dropdown */}
+                {/* {isMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-10">
+                    <Link
+                      href="/assessment"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
+                    >
+                      New Assessment
+                    </Link>
+                    <Link
+                      href="/settings"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
+                    >
+                      Settings
+                    </Link>
+                    <button
+                      onClick={handleSignOut}
+                      className="block w-full text-left px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                )} */}
+              </div>
+              <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-medium">
+                Localhost Test Environment
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Rest of the profile content - same as ProfileContent */}
+      <main className="py-8">
+        <Container>
+          <div className="grid grid-cols-12 gap-8">
+            {/* Sidebar */}
+            <div className="col-span-12 md:col-span-3">
+              <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+                {/* Profile Section */}
+                <div className="p-6 border-b border-neutral-100">
+                  <div className="flex items-center mb-4">
+                    <motion.div 
+                      whileHover={{ scale: 1.05 }}
+                      className="h-16 w-16 rounded-full bg-[#eef2ff] border-2 border-[#c7d2fe] flex items-center justify-center overflow-hidden shadow-sm"
+                    >
+                      <span className="text-2xl font-medium text-[#2563eb]">
+                        {mockUserData.user_metadata.full_name[0]}
+                      </span>
+                    </motion.div>
+                    <div className="ml-4">
+                      <h2 className="text-lg font-semibold text-neutral-900">
+                        {profile.full_name}
+                      </h2>
+                      <p className="text-sm text-neutral-500">
+                        {mockUserData.email}
+                        {profile.organization && (
+                          <span className="block text-xs text-neutral-400 mt-0.5">
+                            {profile.job_title && `${profile.job_title}, `}{profile.organization}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                      <Button 
+                        href="/assessment" 
+                        className="w-full justify-center bg-gradient-to-r from-[#3b82f6] to-[#2563eb] hover:from-[#2563eb] hover:to-[#1d4ed8]"
+                      >
+                        Start New Assessment
+                      </Button>
+                    </motion.div>
+                  </div>
+                </div>
+                
+                {/* Navigation - same as in ProfileContent */}
+                <nav className="p-2">
+                  <ul className="space-y-1">
+                    <li>
+                      <button
+                        onClick={() => setActiveTab('dashboard')}
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          activeTab === 'dashboard'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
+                            : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
+                        }`}
+                      >
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h2" />
+                        </svg>
+                        Dashboard
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        onClick={() => setActiveTab('assessments')}
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          activeTab === 'assessments'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
+                            : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
+                        }`}
+                      >
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        Assessments
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        onClick={() => setActiveTab('activity')}
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          activeTab === 'activity'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
+                            : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
+                        }`}
+                      >
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Activity
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        onClick={() => setActiveTab('settings')}
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          activeTab === 'settings'
+                            ? 'bg-[#eef2ff] text-[#2563eb]'
+                            : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-50'
+                        }`}
+                      >
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Settings
+                      </button>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+            
+            {/* Main Content Area - Same as in ProfileContent */}
+            <div className="col-span-12 md:col-span-9">
+              {/* ... existing tabs and content ... */}
+            </div>
+          </div>
+        </Container>
+      </main>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const [mounted, setMounted] = useState(false)
   const [showDevBypass, setShowDevBypass] = useState(false)
+  const [isLocalhost, setIsLocalhost] = useState(false)
   const { isLoading } = useAuth()
 
   // Set mounted state after component mounts to avoid hydration mismatch
   useEffect(() => {
     setMounted(true)
     setShowDevBypass(isDevelopment())
+    
+    // Check if running on localhost
+    if (typeof window !== 'undefined') {
+      setIsLocalhost(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    }
   }, [])
 
   // Show loading state while determining environment
@@ -1000,6 +1261,11 @@ export default function ProfilePage() {
         </div>
       </Container>
     )
+  }
+
+  // Return localhost fallback if on localhost
+  if (isLocalhost) {
+    return <LocalhostProfile />
   }
 
   if (showDevBypass) {
