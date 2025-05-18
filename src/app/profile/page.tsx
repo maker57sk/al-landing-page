@@ -15,6 +15,9 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { isDevelopment } from '@/utils/environment'
 import { Profile } from '@/types/supabase'
 import { getProfileByUserId, updateProfile, ensureProfile } from '@/services/profileService'
+import { ShimmerButton } from '@/components/ui/shimmer-button'
+import { AuroraText } from '@/components/ui/aurora-text'
+import { NumberTicker } from '@/components/ui/number-ticker'
 
 // Mock data for saved assessments - would come from API in real app
 const mockSavedAssessments = [
@@ -276,14 +279,14 @@ function ProfileContent() {
                     </div>
                   </div>
                   <div className="mt-4">
-                    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                      <Button 
-                        href="/assessment" 
-                        className="w-full justify-center bg-gradient-to-r from-[#3b82f6] to-[#2563eb] hover:from-[#2563eb] hover:to-[#1d4ed8]"
-                      >
-                        Start New Assessment
-                      </Button>
-                    </motion.div>
+                    <ShimmerButton 
+                      shimmerColor="rgba(59, 130, 246, 0.5)"
+                      background="linear-gradient(to right, #3b82f6, #2563eb)"
+                      className="w-full justify-center font-medium text-white"
+                      onClick={() => window.location.href="/assessment"}
+                    >
+                      Start New Assessment
+                    </ShimmerButton>
                   </div>
                 </div>
                 
@@ -371,7 +374,12 @@ function ProfileContent() {
                     {/* Welcome Section */}
                     <div className="bg-white rounded-xl border border-neutral-200 p-6 mb-6">
                       <h1 className="text-2xl font-bold text-neutral-900 mb-2">
-                        Welcome back, {profile?.full_name?.split(' ')[0] || user?.user_metadata?.full_name?.split(' ')[0] || 'there'}!
+                        Welcome back, <AuroraText 
+                          colors={["#3b82f6", "#2563eb", "#1d4ed8", "#3b82f6"]} 
+                          className="font-bold"
+                        >
+                          {profile?.full_name?.split(' ')[0] || user?.user_metadata?.full_name?.split(' ')[0] || 'there'}!
+                        </AuroraText>
                       </h1>
                       <p className="text-neutral-600">
                         Manage your AI assessments and explore implementation opportunities tailored for your organization
@@ -394,7 +402,9 @@ function ProfileContent() {
                           </div>
                         </div>
                         <div className="flex items-end justify-between">
-                          <div className="text-2xl font-bold text-neutral-900">{savedAssessments.length}</div>
+                          <div className="text-2xl font-bold text-neutral-900">
+                            <NumberTicker value={savedAssessments.length} />
+                          </div>
                           <div className={`text-xs font-medium px-2 py-1 rounded-full ${
                             savedAssessments.length > 0 ? 'bg-green-50 text-green-600' : 'bg-neutral-100 text-neutral-600'
                           }`}>
@@ -418,8 +428,14 @@ function ProfileContent() {
                         <div className="flex items-end justify-between">
                           <div className="text-2xl font-bold text-neutral-900">
                             {savedAssessments.length ? 
-                              `${Math.round((savedAssessments.filter(a => a.status === 'Completed').length / savedAssessments.length) * 100)}%` : 
-                              '0%'}
+                              <NumberTicker 
+                                value={Math.round((savedAssessments.filter(a => a.status === 'Completed').length / savedAssessments.length) * 100)} 
+                                className="flex items-center"
+                              />
+                              :
+                              '0%'
+                            }
+                            {savedAssessments.length > 0 && <span>%</span>}
                           </div>
                           <div className="text-xs font-medium px-2 py-1 rounded-full bg-blue-50 text-blue-600">
                             Avg Score: {savedAssessments.filter(a => a.score !== null).length > 0 ? 
@@ -680,12 +696,14 @@ function ProfileContent() {
                             Start your first AI assessment to receive personalized implementation recommendations.
                           </p>
                           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                            <Button 
-                              href="/assessment" 
-                              className="bg-gradient-to-r from-[#3b82f6] to-[#2563eb] hover:from-[#2563eb] hover:to-[#1d4ed8]"
+                            <ShimmerButton 
+                              shimmerColor="rgba(59, 130, 246, 0.5)"
+                              background="linear-gradient(to right, #3b82f6, #2563eb)"
+                              className="font-medium text-white"
+                              onClick={() => window.location.href="/assessment"}
                             >
                               Start Assessment
-                            </Button>
+                            </ShimmerButton>
                           </motion.div>
                         </div>
                       )}
@@ -939,12 +957,12 @@ function ProfileContent() {
                             
                             {/* Action Buttons */}
                             <div className="flex items-center justify-between pt-4 border-t border-neutral-200">
-                              <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
+                              <ShimmerButton
                                 onClick={handleSaveProfile}
                                 disabled={isSaving}
-                                className="inline-flex items-center justify-center rounded-md bg-[#3b82f6] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#2563eb] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                shimmerColor="rgba(59, 130, 246, 0.5)"
+                                background="linear-gradient(to right, #3b82f6, #2563eb)" 
+                                className="font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {isSaving ? (
                                   <>
@@ -952,7 +970,7 @@ function ProfileContent() {
                                     Saving...
                                   </>
                                 ) : 'Save Changes'}
-                              </motion.button>
+                              </ShimmerButton>
                               <button
                                 onClick={handleSignOut}
                                 className="text-sm font-medium text-neutral-700 hover:text-neutral-900"
@@ -1129,14 +1147,14 @@ function LocalhostProfile() {
                     </div>
                   </div>
                   <div className="mt-4">
-                    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                      <Button 
-                        href="/assessment" 
-                        className="w-full justify-center bg-gradient-to-r from-[#3b82f6] to-[#2563eb] hover:from-[#2563eb] hover:to-[#1d4ed8]"
-                      >
-                        Start New Assessment
-                      </Button>
-                    </motion.div>
+                    <ShimmerButton 
+                      shimmerColor="rgba(59, 130, 246, 0.5)"
+                      background="linear-gradient(to right, #3b82f6, #2563eb)"
+                      className="w-full justify-center font-medium text-white"
+                      onClick={() => window.location.href="/assessment"}
+                    >
+                      Start New Assessment
+                    </ShimmerButton>
                   </div>
                 </div>
                 
