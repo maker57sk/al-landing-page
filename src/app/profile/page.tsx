@@ -245,7 +245,7 @@ function ProfileContent() {
                   <div className="flex items-center mb-4">
                     <motion.div 
                       whileHover={{ scale: 1.05 }}
-                      className="h-16 w-16 rounded-full bg-[#eef2ff] border-2 border-[#c7d2fe] flex items-center justify-center overflow-hidden shadow-sm"
+                      className="h-14 w-14 rounded-full bg-[#eef2ff] border-2 border-[#c7d2fe] flex items-center justify-center overflow-hidden shadow-sm"
                     >
                       {user?.user_metadata?.avatar_url ? (
                         <Image
